@@ -16,6 +16,9 @@
   "javascript.format.enable": false,
   "typescript.format.enable": false,
 
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
   "search.exclude": {
     ".git": true,
     ".eslintcache": true,

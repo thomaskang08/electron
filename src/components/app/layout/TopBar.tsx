@@ -1,0 +1,21 @@
+interface TopBarProps {
+  title?: string;
+}
+
+export function TopBar({ title = 'laura.ai' }: TopBarProps) {
+  return (
+    <div className="h-12 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+      <div className="flex items-center gap-8">
+        {title && (
+          <div className="text-sm font-light text-gray-400">{title}</div>
+        )}
+      </div>
+
+      <div className="flex items-center gap-6 text-xs text-gray-400 font-light">
+        <span>●</span>
+        <span>●●</span>
+        <span>12:00</span>
+      </div>
+    </div>
+  );
+}
