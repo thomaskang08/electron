@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface Attachment {
   id: string;
@@ -85,7 +86,9 @@ const initialEmails: Email[] = [
   },
 ];
 
-export const useEmailStore = create<EmailStore>((set, get) => ({
+export const useEmailStore = create<EmailStore>()(
+  persist(
+    (set, get) => ({
   emails: initialEmails,
   selectedEmailId: initialEmails[3]?.id ?? null,
   searchQuery: '',
@@ -167,4 +170,9 @@ export const useEmailStore = create<EmailStore>((set, get) => ({
       selectedEmailId: initialEmails[3]?.id ?? null,
       searchQuery: '',
     }),
-}));
+    }),
+    {
+      name: 'email-store',
+    },
+  ),
+);

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface FileItem {
   id: string;
@@ -94,7 +95,9 @@ const initialState: FileState = {
   selectedFile: null,
 };
 
-export const useFileStore = create<FileStore>((set, get) => ({
+export const useFileStore = create<FileStore>()(
+  persist(
+    (set, get) => ({
   ...initialState,
 
   setCurrentPath: (path) =>
@@ -121,4 +124,13 @@ export const useFileStore = create<FileStore>((set, get) => ({
 
   resetToInitialState: () =>
     set(initialState),
-}));
+    }),
+    {
+      name: 'file-store',
+      partialize: (state) => ({
+        files: state.files,
+        currentPath: state.currentPath,
+      }),
+    },
+  ),
+);

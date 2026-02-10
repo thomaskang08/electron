@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface Message {
   id: string;
@@ -115,7 +116,9 @@ const initialConversations: Conversation[] = [
   },
 ];
 
-export const useChatStore = create<ChatStore>((set, get) => ({
+export const useChatStore = create<ChatStore>()(
+  persist(
+    (set, get) => ({
   conversations: initialConversations,
   selectedConversationId: initialConversations[0]?.id ?? null,
 
@@ -148,4 +151,9 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       conversations: initialConversations,
       selectedConversationId: initialConversations[0]?.id ?? null,
     }),
-}));
+    }),
+    {
+      name: 'chat-store',
+    },
+  ),
+);

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface GameState {
   sidebarLocked: string[];
@@ -34,7 +35,9 @@ const initialState: GameState = {
   gameFinished: false,
 };
 
-export const useGameStore = create<GameStore>((set) => ({
+export const useGameStore = create<GameStore>()(
+  persist(
+    (set) => ({
   ...initialState,
 
   lockSidebar: (item) =>
@@ -84,4 +87,9 @@ export const useGameStore = create<GameStore>((set) => ({
 
   resetToInitialState: () =>
     set(initialState),
-}));
+    }),
+    {
+      name: 'game-store',
+    },
+  ),
+);

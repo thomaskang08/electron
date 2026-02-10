@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface DragState {
   isDragging: boolean;
@@ -70,7 +71,9 @@ const oncallSquarePositions: Record<
   { x: number; y: number; width: number; height: number }
 > = {};
 
-export const useDragStore = create<DragStore>((set) => ({
+export const useDragStore = create<DragStore>()(
+  persist(
+    (set) => ({
   ...initialState,
 
   startDrag: (squareIndex, color, x, y, offsetX, offsetY) =>
@@ -133,4 +136,13 @@ export const useDragStore = create<DragStore>((set) => ({
 
   resetToInitialState: () =>
     set(initialState),
-}));
+    }),
+    {
+      name: 'drag-store',
+      partialize: (state) => ({
+        snappedSquares: state.snappedSquares,
+        snappedSquareIndex: state.snappedSquareIndex,
+      }),
+    },
+  ),
+);
