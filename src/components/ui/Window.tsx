@@ -44,7 +44,7 @@ export function Window({
         y: e.clientY - rect.top,
       });
       setIsDragging(true);
-      onFocus?.();
+      // onFocus?.();
     }
   };
 
@@ -84,6 +84,8 @@ export function Window({
   return createPortal(
     <div
       ref={windowRef}
+      onMouseDown={() => onFocus?.()}
+      role="none"
       className={`absolute border shadow-lg flex flex-col ${isDarkMode ? 'bg-gray-900 border-gray-700 text-white' : 'bg-white border-gray-300'}`}
       style={{
         left: `${position.x}px`,

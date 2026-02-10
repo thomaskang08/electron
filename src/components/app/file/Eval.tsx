@@ -124,11 +124,11 @@ export function Eval() {
       </div>
 
       {/* Analysis Section */}
+      <p className="font-mono text-sm m-0 mb-6">
+        I will add more findings below regarding Laura overall pattern, not
+        during the day, but later during the night.
+      </p>
       <div className="mt-20 text-white">
-        <p className="font-mono text-xs m-0 mb-6">
-          I will add more findings below regarding Laura overall pattern, not
-          during the day, but later during the night.
-        </p>
         <div className="font-mono text-xl space-y-3">
           <div className="flex items-center gap-1">
             <span className="w-5">λ(</span>

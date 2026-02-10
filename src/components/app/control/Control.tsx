@@ -7,15 +7,21 @@ import { useGameStore } from '../../../stores/gameStore';
 
 export function Control(): React.ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { badgeActivated, ndaSigned, controlSolved, setControlSolved } =
-    useGameStore();
+  const {
+    badgeActivated,
+    ndaSigned,
+    controlSolved,
+    setControlSolved,
+    setGameFinished,
+    setShowGameStart,
+  } = useGameStore();
   const [dimensions, setDimensions] = useState({ width: 1280, height: 720 });
   const showFlower = badgeActivated && ndaSigned;
-  const [S, setS] = useState(50); // flower animation speed
+  const [S, setS] = useState(controlSolved ? 1 : 50); // flower animation speed
   const [E, setE] = useState(52);
   const [M, setM] = useState(51);
-  const [L, setL] = useState(200); // petals
-  const [step, setStep] = useState(0);
+  const [L, setL] = useState(controlSolved ? 5 : 200); // petals
+  const [step, setStep] = useState(controlSolved ? 10 : 0);
   const [T, setT] = useState('');
 
   const [params, setParams] = useState({
@@ -163,6 +169,7 @@ export function Control(): React.ReactElement {
                   onChange={({ target: { value } }) => {
                     setT(value);
                     if (value === '0x84XX5') {
+                      setStep(0);
                       setControlSolved(true);
                     }
                   }}
@@ -182,12 +189,19 @@ export function Control(): React.ReactElement {
       {/* Oncall Finished Dialog */}
       {L === 5 && S === 1 && (
         <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-auto bg-black/20">
-          <div className="bg-white border border-black/60 p-12 text-center max-w-md">
+          <div className="bg-white border border-black/60 p-12 max-w-md">
             <p className="text-lg font-medium text-gray-900 mb-8">
-              your oncall is finished.
+              Laura is now stable. <br />
+              On-call finished.
             </p>
             <div className="flex justify-end">
-              <button className="hover:bg-gray-100 transition-colors">
+              <button
+                onClick={() => {
+                  setGameFinished(true);
+                  setShowGameStart(true);
+                }}
+                className="hover:bg-gray-100 transition-colors"
+              >
                 <ArrowRight
                   size={32}
                   strokeWidth={1.5}

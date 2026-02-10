@@ -24,6 +24,7 @@ interface FileStore extends FileState {
   setSelectedFile: (file: FileItem | null) => void;
   getFilesForPath: (parentId: string) => FileItem[];
   unlockFile: (fileId: string) => void;
+  resetToInitialState: () => void;
 }
 
 const initialFiles: FileItem[] = [
@@ -117,4 +118,7 @@ export const useFileStore = create<FileStore>((set, get) => ({
         file.id === fileId ? { ...file, protected: false } : file,
       ),
     })),
+
+  resetToInitialState: () =>
+    set(initialState),
 }));

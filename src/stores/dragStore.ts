@@ -45,6 +45,7 @@ interface DragStore extends DragState {
   getOncallSquarePosition: (
     squareIndex: number,
   ) => { x: number; y: number; width: number; height: number } | null;
+  resetToInitialState: () => void;
 }
 
 const initialState: DragState = {
@@ -129,4 +130,7 @@ export const useDragStore = create<DragStore>((set) => ({
   getOncallSquarePosition: (squareIndex) => {
     return oncallSquarePositions[squareIndex] || null;
   },
+
+  resetToInitialState: () =>
+    set(initialState),
 }));

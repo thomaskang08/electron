@@ -26,6 +26,7 @@ interface ChatStore {
   selectConversation: (id: string | null) => void;
   addMessage: (conversationId: string, message: Message) => void;
   getSelectedConversation: () => Conversation | undefined;
+  resetToInitialState: () => void;
 }
 
 const initialConversations: Conversation[] = [
@@ -141,4 +142,10 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       (conv) => conv.id === state.selectedConversationId,
     );
   },
+
+  resetToInitialState: () =>
+    set({
+      conversations: initialConversations,
+      selectedConversationId: initialConversations[0]?.id ?? null,
+    }),
 }));

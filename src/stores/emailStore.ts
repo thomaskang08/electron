@@ -35,6 +35,7 @@ interface EmailStore {
   toggleStarred: (id: string) => void;
   getSelectedEmail: () => Email | undefined;
   searchEmails: () => Email[];
+  resetToInitialState: () => void;
 }
 
 const initialEmails: Email[] = [
@@ -159,4 +160,11 @@ export const useEmailStore = create<EmailStore>((set, get) => ({
         email.body?.toLowerCase().includes(query),
     );
   },
+
+  resetToInitialState: () =>
+    set({
+      emails: initialEmails,
+      selectedEmailId: initialEmails[3]?.id ?? null,
+      searchQuery: '',
+    }),
 }));

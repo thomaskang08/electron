@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Mail, MessageSquare, FileText, Cctv } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { TopBar } from './TopBar';
 import { Sidebar, SidebarItem } from './Sidebar';
 import { EmailApp } from '../email';
@@ -7,6 +8,7 @@ import { ChatApp } from '../chat';
 import { FileApp } from '../file';
 import { Control } from '../control/Control';
 import { PasswordDialog } from '../../ui/PasswordDialog';
+import { Cover } from '../scene/Cover';
 import { useGameStore } from '../../../stores/gameStore';
 
 const sidebarItems: SidebarItem[] = [
@@ -40,7 +42,7 @@ export function Layout() {
   );
   const [passwordError, setPasswordError] = useState(false);
   const [passwordSuccess, setPasswordSuccess] = useState(false);
-  const { sidebarLocked, unlockSidebar } = useGameStore();
+  const { sidebarLocked, unlockSidebar, loggedIn } = useGameStore();
 
   const handleItemClick = (itemId: string) => {
     if (sidebarLocked.includes(itemId)) {
@@ -74,7 +76,16 @@ export function Layout() {
   }));
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-white overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-white overflow-hidden relative">
+      <motion.div
+        className="absolute inset-0 z-50"
+        initial={{ y: 0 }}
+        animate={{ y: loggedIn ? '-100%' : 0 }}
+        transition={{ duration: 0.6, ease: 'easeInOut' }}
+      >
+        <Cover />
+      </motion.div>
+
       <TopBar title="laura.ai" />
       <div className="flex flex-1 overflow-hidden">
         {sidebarItems.length > 0 && (

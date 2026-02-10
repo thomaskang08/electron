@@ -5,6 +5,9 @@ export interface GameState {
   ndaSigned: boolean;
   badgeActivated: boolean;
   controlSolved: boolean;
+  showGameStart: boolean;
+  loggedIn: boolean;
+  gameFinished: boolean;
 }
 
 interface GameStore extends GameState {
@@ -15,6 +18,10 @@ interface GameStore extends GameState {
   setNdaSigned: (signed: boolean) => void;
   setBadgeActivated: (activated: boolean) => void;
   setControlSolved: (solved: boolean) => void;
+  setShowGameStart: (show: boolean) => void;
+  setLoggedIn: (loggedIn: boolean) => void;
+  setGameFinished: (finished: boolean) => void;
+  resetToInitialState: () => void;
 }
 
 const initialState: GameState = {
@@ -22,6 +29,9 @@ const initialState: GameState = {
   ndaSigned: false,
   badgeActivated: false,
   controlSolved: false,
+  showGameStart: true,
+  loggedIn: false,
+  gameFinished: false,
 };
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -56,4 +66,22 @@ export const useGameStore = create<GameStore>((set) => ({
     set({
       controlSolved: solved,
     }),
+
+  setShowGameStart: (show) =>
+    set({
+      showGameStart: show,
+    }),
+
+  setLoggedIn: (loggedIn) =>
+    set({
+      loggedIn,
+    }),
+
+  setGameFinished: (finished) =>
+    set({
+      gameFinished: finished,
+    }),
+
+  resetToInitialState: () =>
+    set(initialState),
 }));
