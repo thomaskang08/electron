@@ -59,10 +59,10 @@ export function Oncall() {
           <p>On-call handoff procedures and shift transitions</p>
         </div>
         {/* Content on top */}
-        <div className="relative z-10 top-40 h-fit h-full">
+        <div className="relative z-10 top-30 h-fit h-full">
           <p>
-            This handbook is outdated. Just make sure your badge is activated. -
-            Alex
+            This handbook is outdated. Just make sure your badge is activated.
+            Also read last week eval, the password is loev? - Alex
           </p>
           <div className="relative w-64 min-h-80 border border-gray-300 mt-6 flex items-center justify-center">
             <span>badge</span>
@@ -90,15 +90,17 @@ export function Oncall() {
         <h2 className="text-lg font-semibold mb-4">laura birthday</h2>
         <div className="flex items-center justify-between px-4 md:px-0">
           {ONCALL_COLORS.map((color, index) => (
-            <div
-              key={color}
-              ref={handleSquareRef(index)}
-              className={`w-5 h-5 ${
-                snappedSquares[index]
-                  ? snappedSquares[index]
-                  : 'border border-black'
-              } transition-all`}
-            />
+            <div key={color} className="flex flex-col items-center">
+              <div
+                ref={handleSquareRef(index)}
+                className={`w-8 h-8 ${
+                  snappedSquares[index]
+                    ? snappedSquares[index]
+                    : 'border border-black'
+                } transition-all`}
+              />
+              <span className="text-lg mt-2">{index < 2 ? 'm' : 'd'}</span>
+            </div>
           ))}
         </div>
       </div>

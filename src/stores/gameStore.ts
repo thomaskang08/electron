@@ -4,6 +4,7 @@ export interface GameState {
   sidebarLocked: string[];
   ndaSigned: boolean;
   badgeActivated: boolean;
+  controlSolved: boolean;
 }
 
 interface GameStore extends GameState {
@@ -13,12 +14,14 @@ interface GameStore extends GameState {
   resetSidebarLocked: () => void;
   setNdaSigned: (signed: boolean) => void;
   setBadgeActivated: (activated: boolean) => void;
+  setControlSolved: (solved: boolean) => void;
 }
 
 const initialState: GameState = {
   sidebarLocked: ['email'],
   ndaSigned: false,
   badgeActivated: false,
+  controlSolved: false,
 };
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -47,5 +50,10 @@ export const useGameStore = create<GameStore>((set) => ({
   setBadgeActivated: (activated) =>
     set({
       badgeActivated: activated,
+    }),
+
+  setControlSolved: (solved) =>
+    set({
+      controlSolved: solved,
     }),
 }));

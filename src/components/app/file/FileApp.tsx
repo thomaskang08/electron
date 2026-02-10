@@ -41,6 +41,7 @@ export function FileApp() {
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [pendingFile, setPendingFile] = useState<FileItem | null>(null);
   const [passwordError, setPasswordError] = useState(false);
+  const [focusedWindowId, setFocusedWindowId] = useState<string | null>(null);
 
   const getBreadcrumbs = (): BreadcrumbItem[] => {
     const breadcrumbs: BreadcrumbItem[] = [{ name: 'root', path: 'root' }];
@@ -95,6 +96,8 @@ export function FileApp() {
         const instanceId = `${file.id}-${Date.now()}`;
         setOpenedFiles([...openedFiles, { instanceId, file }]);
       }
+    } else if (file.type === 'folder') {
+      handleFolderClick(file);
     }
   };
 
@@ -214,13 +217,7 @@ export function FileApp() {
               key={file.id}
               role="button"
               tabIndex={0}
-              onClick={() => {
-                if (file.type === 'folder') {
-                  handleFolderClick(file);
-                } else {
-                  setSelectedFile(file);
-                }
-              }}
+              onClick={() => setSelectedFile(file)}
               onDoubleClick={() => handleFileDoubleClick(file)}
               onKeyDown={(e) => handleFileRowKeyDown(e, file)}
               className={`px-6 py-3 hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-200 last:border-b-0 ${
@@ -306,20 +303,28 @@ export function FileApp() {
       )}
 
       {/* File preview windows */}
-      {openedFiles.map((window, index) => (
-        <Window
-          key={window.instanceId}
-          title={window.file.name}
-          supportDark
-          onClose={() => handleCloseFile(window.instanceId)}
-          initialX={200 + index * 30}
-          initialY={150 + index * 30}
-          width={800}
-          height={600}
-        >
-          <div className="p-6">{getFileComponent(window.file.id)}</div>
-        </Window>
-      ))}
+      {openedFiles.map((window, index) => {
+        const isFocused = focusedWindowId === window.instanceId;
+        const baseZIndex = 1000 + index;
+        const zIndex = isFocused ? baseZIndex + openedFiles.length : baseZIndex;
+
+        return (
+          <Window
+            key={window.instanceId}
+            title={window.file.name}
+            supportDark
+            onClose={() => handleCloseFile(window.instanceId)}
+            onFocus={() => setFocusedWindowId(window.instanceId)}
+            zIndex={zIndex}
+            initialX={200 + index * 30}
+            initialY={150 + index * 30}
+            width={800}
+            height={600}
+          >
+            <div className="p-6">{getFileComponent(window.file.id)}</div>
+          </Window>
+        );
+      })}
 
       {/* Password Dialog */}
       <PasswordDialog
@@ -332,6 +337,7 @@ export function FileApp() {
           setPasswordError(false);
         }}
         isError={passwordError}
+        hint={pendingFile?.hint}
       />
     </div>
   );

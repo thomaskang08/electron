@@ -25,7 +25,7 @@ const timelineItems: TimelineItem[] = [
     date: 'February 2029',
     title: 'Laura v2.0 - Multimodal Intelligence',
     description:
-      'Released major update with advanced reasoning, autonomous agent capabilities, and seamless integration across enterprise platforms.',
+      "Everything in this is pure BS. BTW there's no need to go to HR to re-activate your badge, that's a big pain. You see the squares at the bottom right? Drag them around and see.",
   },
   {
     date: 'September 2028',

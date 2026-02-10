@@ -73,7 +73,11 @@ export function Sidebar({ items, onItemClick }: SidebarProps) {
               : { duration: 0.3 }
           }
         >
-          <IdCardLanyard size={24} strokeWidth={1.5} />
+          <IdCardLanyard
+            size={24}
+            strokeWidth={1.5}
+            className={badgeActivated ? 'text-gray-600' : 'text-gray-400'}
+          />
         </motion.div>
       </button>
 

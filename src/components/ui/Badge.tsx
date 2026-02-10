@@ -11,7 +11,9 @@ export function Badge({ isOpen, onClose }: BadgeProps) {
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const badgeRef = useRef<HTMLDivElement>(null);
-  const { badgeActivated, setBadgeActivated } = useGameStore((state) => state);
+  const { ndaSigned, badgeActivated, setBadgeActivated } = useGameStore(
+    (state) => state,
+  );
 
   const [cornerStates, setCornerStates] = useState({
     topLeft: null as string | null,
@@ -76,8 +78,8 @@ export function Badge({ isOpen, onClose }: BadgeProps) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 shadow-lg"
-      style={{ perspective: '1000px' }}
+      className="fixed inset-0 bg-black/60 flex items-center justify-center shadow-lg"
+      style={{ perspective: '1000px', zIndex: 9999 }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           setCornerStates({
@@ -158,7 +160,7 @@ export function Badge({ isOpen, onClose }: BadgeProps) {
         </p>
 
         {/* Invisible corner buttons */}
-        {!badgeActivated && (
+        {!badgeActivated && ndaSigned && (
           <>
             <button
               type="button"

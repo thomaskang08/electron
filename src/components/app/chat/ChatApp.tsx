@@ -148,7 +148,15 @@ export function ChatApp() {
                         : 'bg-gray-100 text-gray-700 rounded-bl-none'
                     }`}
                   >
-                    {message.content}
+                    {message.id === '5' ? (
+                      <span>
+                        Those we haven&apos;t figured out how to force set yet,
+                        just leave them{' '}
+                        <span className="text-red-500">as is.</span>
+                      </span>
+                    ) : (
+                      message.content
+                    )}
                   </p>
                   {message.isOwn && (
                     <p className="text-xs text-gray-500 mt-1">

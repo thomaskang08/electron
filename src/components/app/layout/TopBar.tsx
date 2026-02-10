@@ -14,7 +14,7 @@ export function TopBar({ title = 'laura.ai' }: TopBarProps) {
       <div className="flex items-center gap-6 text-xs text-gray-400 font-light">
         <span>●</span>
         <span>trent.1766 @ laura.ai</span>
-        <span>12:00</span>
+        <span>Jan/30/2030</span>
       </div>
     </div>
   );

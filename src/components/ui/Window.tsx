@@ -11,6 +11,8 @@ interface WindowProps {
   width?: number;
   height?: number;
   supportDark?: boolean;
+  zIndex?: number;
+  onFocus?: () => void;
 }
 
 export function Window({
@@ -22,6 +24,8 @@ export function Window({
   width = 500,
   height = 400,
   supportDark = false,
+  zIndex: basezIndex = 1000,
+  onFocus,
 }: WindowProps) {
   const [position, setPosition] = useState({
     x: initialX ?? Math.max(0, (window.innerWidth - width) / 2),
@@ -40,6 +44,7 @@ export function Window({
         y: e.clientY - rect.top,
       });
       setIsDragging(true);
+      onFocus?.();
     }
   };
 
@@ -85,7 +90,7 @@ export function Window({
         top: `${position.y}px`,
         width: `${width}px`,
         height: `${height}px`,
-        zIndex: isDragging ? 1001 : 1000,
+        zIndex: isDragging ? basezIndex + 1 : basezIndex,
       }}
     >
       {/* Title bar */}

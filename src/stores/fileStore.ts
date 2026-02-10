@@ -9,6 +9,7 @@ export interface FileItem {
   size: string | null;
   protected: boolean;
   password?: string;
+  hint?: string;
 }
 
 interface FileState {
@@ -53,7 +54,8 @@ const initialFiles: FileItem[] = [
     modified: 'Today',
     size: '256 KB',
     protected: true,
-    password: '0130',
+    password: '01302030',
+    hint: 'MMDDYYYY (today)',
   },
   {
     id: '4',
@@ -80,7 +82,8 @@ const initialFiles: FileItem[] = [
     parentId: '2',
     modified: 'Today',
     size: '8 KB',
-    protected: false,
+    protected: true,
+    password: 'loev?',
   },
 ];
 

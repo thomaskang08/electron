@@ -80,6 +80,19 @@ export function Nda() {
             </p>
           </section>
 
+          <section>
+            <p className="font-bold text-gray-900 my-4">
+              ON-CALL DEVELOPERS: Signing this NDA is mandatory to use internal
+              tools including the Laura Monitor Center.
+            </p>
+          </section>
+
+          <section className="bg-gray-100 border border-gray-300 p-4 rounded">
+            <p className="font-bold text-gray-900">
+              ⚠ WARNING: Signing this NDA is required for badge activation.
+            </p>
+          </section>
+
           <button
             onClick={() => setShowWindow(true)}
             className="mt-4 px-4 py-2 text-sm font-medium text-white bg-gray-900 rounded hover:bg-gray-800 transition-colors"

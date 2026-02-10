@@ -1,5 +1,6 @@
 /* eslint-disable react/no-array-index-key */
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 const interviewQA = [
   {
@@ -25,18 +26,24 @@ export function Eval() {
   const [E, setE] = useState('');
   const [M, setM] = useState('');
   const [L, setL] = useState('');
-  const [T, setT] = useState('');
+  const [displayT, setDisplayT] = useState('T');
 
+  // eslint-disable-next-line consistent-return
   useEffect(() => {
     const sNum = S === '' ? null : Number(S);
     const eNum = E === '' ? null : Number(E);
     const mNum = M === '' ? null : Number(M);
     const lNum = L === '' ? null : Number(L);
 
-    if (sNum === 20 && eNum === 51 && mNum === 52 && lNum === 80) {
-      setT('110101');
-    } else {
-      setT('');
+    if (sNum === 20 && eNum === 52 && mNum === 51 && lNum === 80) {
+      setDisplayT('0x84XX5');
+    } else if (S && E && M && L) {
+      setDisplayT('unclear');
+      // Animate back to T after 1.5 seconds
+      const timer = setTimeout(() => {
+        setDisplayT('T');
+      }, 1500);
+      return () => clearTimeout(timer);
     }
   }, [S, E, M, L]);
 
@@ -117,42 +124,61 @@ export function Eval() {
       </div>
 
       {/* Analysis Section */}
-      <p className="mt-20 font-mono text-xs">
-        I will add more findings below regarding Laura overall pattern, not
-        during the day, but later during the night.
-      </p>
-      <div className="mt-10 text-white">
-        <h4 className="mt-2 font-mono text-sm">
-          f(
-          <input
-            placeholder="♠"
-            value={S}
-            onChange={(e) => setS(e.target.value)}
-            className="w-8 px-0 border rounded border-white"
-          />
-          ,
-          <input
-            placeholder="♥"
-            value={E}
-            onChange={(e) => setE(e.target.value)}
-            className="w-8 px-1 border rounded border-white"
-          />
-          ,
-          <input
-            placeholder="♦"
-            value={M}
-            onChange={(e) => setM(e.target.value)}
-            className="w-8 px-1 border rounded border-white"
-          />
-          ,
-          <input
-            placeholder="♣"
-            value={L}
-            onChange={(e) => setL(e.target.value)}
-            className="w-8 px-1 border rounded border-white"
-          />
-          ) = {T || 'T'}
-        </h4>
+      <div className="mt-20 text-white">
+        <p className="font-mono text-xs m-0 mb-6">
+          I will add more findings below regarding Laura overall pattern, not
+          during the day, but later during the night.
+        </p>
+        <div className="font-mono text-xl space-y-3">
+          <div className="flex items-center gap-1">
+            <span className="w-5">λ(</span>
+            <input
+              placeholder="♠"
+              value={L}
+              onChange={(e) => setL(e.target.value)}
+              className="w-12 px-2 py-1 bg-transparent border rounded border-white text-white placeholder-white text-center"
+            />
+            <span>,</span>
+          </div>
+          <div className="flex items-center gap-1 ml-6">
+            <input
+              placeholder="♥"
+              value={E}
+              onChange={(e) => setE(e.target.value)}
+              className="w-12 px-2 py-1 bg-transparent border rounded border-white text-white placeholder-white text-center"
+            />
+            <span>,</span>
+          </div>
+          <div className="flex items-center gap-1 ml-6">
+            <input
+              placeholder="♦"
+              value={M}
+              onChange={(e) => setM(e.target.value)}
+              className="w-12 px-2 py-1 bg-transparent border rounded border-white text-white placeholder-white text-center"
+            />
+            <span>,</span>
+          </div>
+          <div className="flex items-center gap-1 ml-6">
+            <input
+              placeholder="♣"
+              value={S}
+              onChange={(e) => setS(e.target.value)}
+              className="w-12 px-2 py-1 bg-transparent border rounded border-white text-white placeholder-white text-center"
+            />
+            <span className="mr-1">)</span>
+            <span>=</span>
+            <motion.span
+              key={displayT}
+              className="ml-1 font-bold inline-block"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.4, ease: 'easeOut' }}
+            >
+              {displayT || 'T'}
+            </motion.span>
+          </div>
+        </div>
       </div>
     </div>
   );

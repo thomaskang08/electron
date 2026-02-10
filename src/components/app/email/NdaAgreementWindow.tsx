@@ -79,11 +79,24 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
             </p>
           </section>
 
+          <section>
+            <p className="font-bold text-gray-900 my-4">
+              ON-CALL DEVELOPERS: Signing this NDA is mandatory to use internal
+              tools including the Laura Monitor Center.
+            </p>
+          </section>
+
+          <section className="bg-gray-100 border border-gray-300 p-4 rounded">
+            <p className="font-bold text-gray-900">
+              ⚠ WARNING: Signing this NDA is required for badge activation.
+            </p>
+          </section>
+
           <div className="mt-8 pt-6 border-t border-gray-200">
             <p className="text-lg font-semibold text-gray-900 mb-4">
               EMPLOYEE ACKNOWLEDGMENT
             </p>
-            <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-6">
               <div>
                 <p className="text-md text-gray-600 mb-1">
                   Printed Name (Must match name in badge)
@@ -98,7 +111,7 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
                       setNdaSigned(true);
                     }
                   }}
-                  className="w-full px-0 py-1 border-b border-gray-400 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-gray-600 bg-transparent"
+                  className="w-full h-8 px-0 py-1 border-b border-gray-400 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-gray-600 bg-transparent"
                 />
               </div>
               <div>

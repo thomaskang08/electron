@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { LineAnimationArt } from '../../ui/LineAnimationArt';
 import { LauraGenerativeArt } from '../../ui/StripeArtAnimation';
 import { FlowerAnimationArt } from '../../ui/FlowerAnimationArt';
@@ -6,8 +7,17 @@ import { useGameStore } from '../../../stores/gameStore';
 
 export function Control(): React.ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { badgeActivated, ndaSigned } = useGameStore();
+  const { badgeActivated, ndaSigned, controlSolved, setControlSolved } =
+    useGameStore();
   const [dimensions, setDimensions] = useState({ width: 1280, height: 720 });
+  const showFlower = badgeActivated && ndaSigned;
+  const [S, setS] = useState(50); // flower animation speed
+  const [E, setE] = useState(52);
+  const [M, setM] = useState(51);
+  const [L, setL] = useState(200); // petals
+  const [step, setStep] = useState(0);
+  const [T, setT] = useState('');
+
   const [params, setParams] = useState({
     scale: 0.75,
     count: 60,
@@ -21,19 +31,6 @@ export function Control(): React.ReactElement {
     lump: 0.3,
     aspectRatio: 1.8,
   });
-
-  const randomize = () => {
-    setParams((prev) => ({
-      ...prev,
-      scale: Math.random() * 1 + 0.5,
-      twirl: Math.random() * 0.5,
-      noise: 0,
-      frequency: Math.random() * 2 + 0.5,
-      ampY: Math.random() * 1.5 + 0.3,
-      lump: Math.random() * 0.8,
-      aspectRatio: Math.random() * 1.5 + 1.2,
-    }));
-  };
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -59,18 +56,68 @@ export function Control(): React.ReactElement {
 
   // Auto-randomize every 10 seconds
   useEffect(() => {
-    const interval = setInterval(randomize, 10000);
+    const randomize = () => {
+      if (controlSolved) {
+        if (step < 4) {
+          const logicalSequence = [80, 40, 20, 10, 5];
+          const selfAwarenessSequence = [50, 40, 30, 20, 1];
+          setStep((prev) => (prev + 1) % 5);
+          setL(logicalSequence[(step + 1) % logicalSequence.length]);
+          setM(51);
+          setE(52);
+          setS(
+            selfAwarenessSequence[(step + 1) % selfAwarenessSequence.length],
+          );
+        }
+      } else if (showFlower) {
+        const emotionalSequence = [52, 52, 49, 51, 52];
+        const logicalSequence = [200, 520, 20, 100];
+        const memorySequence = [51, 51, 51, 48, 51];
+        const selfAwarenessSequence = [50, 20, 100, 30, 70];
+        setStep((prev) => (prev + 1) % 5);
+        setS(selfAwarenessSequence[(step + 1) % selfAwarenessSequence.length]);
+        setE(emotionalSequence[(step + 1) % emotionalSequence.length]);
+        setM(memorySequence[(step + 1) % memorySequence.length]);
+        setL(logicalSequence[(step + 1) % logicalSequence.length]);
+      } else {
+        setParams((prev) => ({
+          ...prev,
+          scale: Math.random() * 1 + 0.5,
+          twirl: Math.random() * 0.5,
+          noise: 0,
+          frequency: Math.random() * 2 + 0.5,
+          ampY: Math.random() * 1.5 + 0.3,
+          lump: Math.random() * 0.8,
+          aspectRatio: Math.random() * 1.5 + 1.2,
+        }));
+      }
+    };
+    const interval = setInterval(randomize, controlSolved ? 1000 : 10000);
     return () => clearInterval(interval);
-  }, []);
+  }, [controlSolved, showFlower, step]);
 
   return (
     <div className="h-full relative bg-white">
       {/* Animation Container - Background */}
       <div ref={containerRef} className="absolute inset-0 overflow-hidden">
-        <LineAnimationArt width={dimensions.width} height={dimensions.height} />
-        <div className="absolute inset-0 z-1">
-          <LauraGenerativeArt params={params} />
-        </div>
+        {showFlower ? (
+          <FlowerAnimationArt
+            width={dimensions.width}
+            height={dimensions.height}
+            speed={S / 5000}
+            petals={L / 5}
+          />
+        ) : (
+          <>
+            <LineAnimationArt
+              width={dimensions.width}
+              height={dimensions.height}
+            />
+            <div className="absolute inset-0 z-1">
+              <LauraGenerativeArt params={params} />
+            </div>
+          </>
+        )}
       </div>
 
       {/* Header - Foreground */}
@@ -84,26 +131,41 @@ export function Control(): React.ReactElement {
         <div className="absolute bottom-0 left-0 z-20 border-r border-t border-black/60 p-6 font-mono text-md bg-white/50 pointer-events-auto">
           <div className="flex items-center justify-between gap-5">
             <div className="flex items-center gap-2">
-              <span className="text-black/60">♥</span>
-              <span className="text-right">{Math.round(params.count)}</span>
+              <span className={E === 52 ? 'text-red-600' : 'text-black/60'}>
+                ♥
+              </span>
+              <span className={`text-right ${E === 52 ? 'text-red-600' : ''}`}>
+                {E}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-black/60">♣</span>
-              <span className="text-right">{params.twist}</span>
+              <span className="text-right">{S}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-black/60">♠</span>
-              <span className="text-right">{params.velocity}</span>
+              <span className="text-right">{L}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-black/60">♦</span>
-              <span className="text-right">{params.ampX}</span>
+              <span className={M === 51 ? 'text-red-600' : 'text-black/60'}>
+                ♦
+              </span>
+              <span className={`text-right ${M === 51 ? 'text-red-600' : ''}`}>
+                {M}
+              </span>
             </div>
-            {ndaSigned && (
+            {ndaSigned && !controlSolved && (
               <div className="flex-grow">
                 <input
                   type="text"
                   placeholder="enter T here"
+                  value={T}
+                  onChange={({ target: { value } }) => {
+                    setT(value);
+                    if (value === '0x84XX5') {
+                      setControlSolved(true);
+                    }
+                  }}
                   className="w-full bg-white/70 border px-2 border-black text-black placeholder-black/40"
                 />
               </div>
@@ -114,6 +176,26 @@ export function Control(): React.ReactElement {
       {!badgeActivated && (
         <div className="text-xs absolute bottom-0 left-0 p-4 text-red-800/50">
           Access denied
+        </div>
+      )}
+
+      {/* Oncall Finished Dialog */}
+      {L === 5 && S === 1 && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-auto bg-black/20">
+          <div className="bg-white border border-black/60 p-12 text-center max-w-md">
+            <p className="text-lg font-medium text-gray-900 mb-8">
+              your oncall is finished.
+            </p>
+            <div className="flex justify-end">
+              <button className="hover:bg-gray-100 transition-colors">
+                <ArrowRight
+                  size={32}
+                  strokeWidth={1.5}
+                  className="text-black"
+                />
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
