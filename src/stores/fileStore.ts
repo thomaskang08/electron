@@ -1,0 +1,117 @@
+import { create } from 'zustand';
+
+export interface FileItem {
+  id: string;
+  name: string;
+  type: 'file' | 'folder';
+  parentId: string;
+  modified: string;
+  size: string | null;
+  protected: boolean;
+  password?: string;
+}
+
+interface FileState {
+  files: FileItem[];
+  currentPath: string;
+  selectedFile: FileItem | null;
+}
+
+interface FileStore extends FileState {
+  // Actions
+  setCurrentPath: (path: string) => void;
+  setSelectedFile: (file: FileItem | null) => void;
+  getFilesForPath: (parentId: string) => FileItem[];
+  unlockFile: (fileId: string) => void;
+}
+
+const initialFiles: FileItem[] = [
+  {
+    id: '1',
+    name: 'shared',
+    type: 'folder',
+    parentId: 'root',
+    modified: 'Today',
+    size: null,
+    protected: true,
+    password: 'dsfe23few',
+  },
+  {
+    id: '2',
+    name: 'eval',
+    type: 'folder',
+    parentId: 'root',
+    modified: 'Today',
+    size: null,
+    protected: false,
+  },
+  {
+    id: '3',
+    name: 'timeline.html',
+    type: 'file',
+    parentId: 'root',
+    modified: 'Today',
+    size: '256 KB',
+    protected: true,
+    password: '0130',
+  },
+  {
+    id: '4',
+    name: 'notice.txt',
+    type: 'file',
+    parentId: 'root',
+    modified: 'Today',
+    size: '12 KB',
+    protected: false,
+  },
+  {
+    id: '5',
+    name: 'oncall_quickstart.md',
+    type: 'file',
+    parentId: 'root',
+    modified: 'Today',
+    size: '8 KB',
+    protected: false,
+  },
+  {
+    id: '6',
+    name: 'laura_eval_week1.md',
+    type: 'file',
+    parentId: '2',
+    modified: 'Today',
+    size: '8 KB',
+    protected: false,
+  },
+];
+
+const initialState: FileState = {
+  files: initialFiles,
+  currentPath: 'root',
+  selectedFile: null,
+};
+
+export const useFileStore = create<FileStore>((set, get) => ({
+  ...initialState,
+
+  setCurrentPath: (path) =>
+    set({
+      currentPath: path,
+      selectedFile: null,
+    }),
+
+  setSelectedFile: (file) =>
+    set({
+      selectedFile: file,
+    }),
+
+  getFilesForPath: (parentId) => {
+    return get().files.filter((file) => file.parentId === parentId);
+  },
+
+  unlockFile: (fileId) =>
+    set((state) => ({
+      files: state.files.map((file) =>
+        file.id === fileId ? { ...file, protected: false } : file,
+      ),
+    })),
+}));

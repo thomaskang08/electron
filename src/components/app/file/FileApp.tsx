@@ -1,130 +1,140 @@
-import { useState } from 'react';
-import { ChevronRight, Folder, File, Search, Upload, Download, MoreVertical, Back } from 'lucide-react';
-
-interface FileItem {
-  id: string;
-  name: string;
-  type: 'file' | 'folder';
-  size?: string;
-  modified: string;
-  icon?: string;
-}
+import React, { useState } from 'react';
+import {
+  ChevronRight,
+  Folder,
+  File,
+  Upload,
+  Download,
+  MoreVertical,
+  ArrowLeftIcon as Back,
+  Lock,
+} from 'lucide-react';
+import { Window } from '../../ui/Window';
+import { DragPortal } from '../../ui/DragPortal';
+import { PasswordDialog } from '../../ui/PasswordDialog';
+import { TimeLine } from './TimeLine';
+import { Notice } from './Notice';
+import { Oncall } from './Oncall';
+import { Eval } from './Eval';
+import { useFileStore, FileItem } from '../../../stores/fileStore';
 
 interface BreadcrumbItem {
   name: string;
   path: string;
 }
 
-const rootFiles: FileItem[] = [
-  {
-    id: 'documents',
-    name: 'documents',
-    type: 'folder',
-    modified: 'Feb 8, 2:14 PM',
-  },
-  {
-    id: 'media',
-    name: 'media',
-    type: 'folder',
-    modified: 'Feb 7, 10:30 AM',
-  },
-  {
-    id: 'archive',
-    name: 'archive',
-    type: 'folder',
-    modified: 'Feb 1, 4:22 PM',
-  },
-  {
-    id: 'config.json',
-    name: 'config.json',
-    type: 'file',
-    size: '2.3 KB',
-    modified: 'Jan 28, 3:45 PM',
-  },
-  {
-    id: 'readme.md',
-    name: 'README.md',
-    type: 'file',
-    size: '4.1 KB',
-    modified: 'Jan 25, 11:20 AM',
-  },
-];
-
-const documentFiles: FileItem[] = [
-  {
-    id: 'project-brief.pdf',
-    name: 'project-brief.pdf',
-    type: 'file',
-    size: '1.2 MB',
-    modified: 'Feb 8, 1:00 PM',
-  },
-  {
-    id: 'notes.txt',
-    name: 'notes.txt',
-    type: 'file',
-    size: '892 B',
-    modified: 'Feb 7, 9:15 AM',
-  },
-  {
-    id: 'presentation.pptx',
-    name: 'presentation.pptx',
-    type: 'file',
-    size: '8.5 MB',
-    modified: 'Feb 5, 2:30 PM',
-  },
-];
-
-const mediaFiles: FileItem[] = [
-  {
-    id: 'screenshots',
-    name: 'screenshots',
-    type: 'folder',
-    modified: 'Feb 8, 10:00 AM',
-  },
-  {
-    id: 'mockups',
-    name: 'mockups',
-    type: 'folder',
-    modified: 'Feb 6, 3:20 PM',
-  },
-];
+interface OpenedFileWindow {
+  instanceId: string;
+  file: FileItem;
+}
 
 export function FileApp() {
-  const [currentPath, setCurrentPath] = useState<string>('root');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedFile, setSelectedFile] = useState<FileItem | null>(null);
+  const currentPath = useFileStore((state) => state.currentPath);
+  const selectedFile = useFileStore((state) => state.selectedFile);
+  const files = useFileStore((state) => state.files);
+  const setCurrentPath = useFileStore((state) => state.setCurrentPath);
+  const setSelectedFile = useFileStore((state) => state.setSelectedFile);
+  const getFilesForPath = useFileStore((state) => state.getFilesForPath);
+  const unlockFile = useFileStore((state) => state.unlockFile);
 
-  const getFilesForPath = (path: string): FileItem[] => {
-    if (path === 'root') return rootFiles;
-    if (path === 'documents') return documentFiles;
-    if (path === 'media') return mediaFiles;
-    return [];
-  };
+  const [openedFiles, setOpenedFiles] = useState<OpenedFileWindow[]>([]);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [pendingFile, setPendingFile] = useState<FileItem | null>(null);
+  const [passwordError, setPasswordError] = useState(false);
 
   const getBreadcrumbs = (): BreadcrumbItem[] => {
-    if (currentPath === 'root') return [{ name: 'root', path: 'root' }];
-    if (currentPath === 'documents') return [
-      { name: 'root', path: 'root' },
-      { name: 'documents', path: 'documents' },
-    ];
-    if (currentPath === 'media') return [
-      { name: 'root', path: 'root' },
-      { name: 'media', path: 'media' },
-    ];
-    return [{ name: 'root', path: 'root' }];
+    const breadcrumbs: BreadcrumbItem[] = [{ name: 'root', path: 'root' }];
+    if (currentPath !== 'root') {
+      const currentFile = files.find((f) => f.id === currentPath);
+      if (currentFile) {
+        breadcrumbs.push({ name: currentFile.name, path: currentPath });
+      }
+    }
+    return breadcrumbs;
   };
 
-  const handleDoubleClick = (file: FileItem) => {
-    if (file.type === 'folder') {
-      setCurrentPath(file.name);
-      setSelectedFile(null);
+  const handleFolderClick = (file: FileItem) => {
+    if (file.protected) {
+      setPendingFile(file);
+      setPasswordDialogOpen(true);
+      setPasswordError(false);
+    } else {
+      setCurrentPath(file.id);
     }
   };
 
   const handleNavigateBack = () => {
     if (currentPath !== 'root') {
       setCurrentPath('root');
-      setSelectedFile(null);
+    }
+  };
+
+  const handleFileRowKeyDown = (
+    e: React.KeyboardEvent<HTMLDivElement>,
+    file: FileItem,
+  ) => {
+    if (e.key === 'Enter') {
+      if (file.type === 'folder') {
+        handleFolderClick(file);
+      } else {
+        setSelectedFile(file);
+      }
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      setSelectedFile(file);
+    }
+  };
+
+  const handleFileDoubleClick = (file: FileItem) => {
+    if (file.type === 'file') {
+      if (file.protected) {
+        setPendingFile(file);
+        setPasswordDialogOpen(true);
+        setPasswordError(false);
+      } else {
+        const instanceId = `${file.id}-${Date.now()}`;
+        setOpenedFiles([...openedFiles, { instanceId, file }]);
+      }
+    }
+  };
+
+  const handleCloseFile = (instanceId: string) => {
+    setOpenedFiles(openedFiles.filter((w) => w.instanceId !== instanceId));
+  };
+
+  const handlePasswordSubmit = (password: string) => {
+    if (password === pendingFile?.password) {
+      setPasswordError(false);
+      setPasswordDialogOpen(false);
+      if (pendingFile) {
+        // Unlock the file
+        unlockFile(pendingFile.id);
+
+        if (pendingFile.type === 'file') {
+          const instanceId = `${pendingFile.id}-${Date.now()}`;
+          setOpenedFiles([...openedFiles, { instanceId, file: pendingFile }]);
+        } else {
+          setCurrentPath(pendingFile.id);
+        }
+        setPendingFile(null);
+      }
+    } else {
+      setPasswordError(true);
+    }
+  };
+
+  const getFileComponent = (fileId: string) => {
+    switch (fileId) {
+      case '3':
+        return <TimeLine />;
+      case '4':
+        return <Notice />;
+      case '5':
+        return <Oncall />;
+      case '6':
+        return <Eval />;
+      default:
+        return null;
     }
   };
 
@@ -132,7 +142,8 @@ export function FileApp() {
   const breadcrumbs = getBreadcrumbs();
 
   return (
-    <div className="h-full flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-white relative">
+      <DragPortal />
       {/* Top bar with breadcrumbs and actions */}
       <div className="border-b border-gray-200 px-6 py-3">
         <div className="flex items-center justify-between mb-3">
@@ -149,7 +160,13 @@ export function FileApp() {
             <div className="flex items-center gap-1">
               {breadcrumbs.map((breadcrumb, index) => (
                 <div key={breadcrumb.path} className="flex items-center gap-1">
-                  {index > 0 && <ChevronRight size={16} strokeWidth={1.5} className="text-gray-400" />}
+                  {index > 0 && (
+                    <ChevronRight
+                      size={16}
+                      strokeWidth={1.5}
+                      className="text-gray-400"
+                    />
+                  )}
                   <button
                     onClick={() => setCurrentPath(breadcrumb.path)}
                     className="text-sm text-gray-700 hover:text-gray-900 transition-colors"
@@ -162,25 +179,19 @@ export function FileApp() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button className="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Upload">
+            <button
+              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
+              title="Upload"
+            >
               <Upload size={18} strokeWidth={1.5} className="text-gray-600" />
             </button>
-            <button className="p-1.5 hover:bg-gray-100 rounded transition-colors" title="Download">
+            <button
+              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
+              title="Download"
+            >
               <Download size={18} strokeWidth={1.5} className="text-gray-600" />
             </button>
           </div>
-        </div>
-
-        {/* Search bar */}
-        <div className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded hover:border-gray-400 transition-colors max-w-sm">
-          <Search size={16} strokeWidth={1.5} className="text-gray-600" />
-          <input
-            type="text"
-            placeholder="Search files..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 outline-none text-sm bg-transparent"
-          />
         </div>
       </div>
 
@@ -193,7 +204,7 @@ export function FileApp() {
               <div>Name</div>
               <div>Size</div>
               <div>Modified</div>
-              <div></div>
+              <div />
             </div>
           </div>
 
@@ -201,8 +212,17 @@ export function FileApp() {
           {currentFiles.map((file) => (
             <div
               key={file.id}
-              onDoubleClick={() => handleDoubleClick(file)}
-              onClick={() => setSelectedFile(file)}
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                if (file.type === 'folder') {
+                  handleFolderClick(file);
+                } else {
+                  setSelectedFile(file);
+                }
+              }}
+              onDoubleClick={() => handleFileDoubleClick(file)}
+              onKeyDown={(e) => handleFileRowKeyDown(e, file)}
               className={`px-6 py-3 hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-200 last:border-b-0 ${
                 selectedFile?.id === file.id ? 'bg-gray-100' : ''
               }`}
@@ -210,17 +230,40 @@ export function FileApp() {
               <div className="grid grid-cols-4 gap-4 items-center">
                 <div className="flex items-center gap-2 min-w-0">
                   {file.type === 'folder' ? (
-                    <Folder size={16} strokeWidth={1.5} className="text-gray-600 flex-shrink-0" />
+                    <Folder
+                      size={16}
+                      strokeWidth={1.5}
+                      className="text-gray-600 flex-shrink-0"
+                    />
                   ) : (
-                    <File size={16} strokeWidth={1.5} className="text-gray-600 flex-shrink-0" />
+                    <File
+                      size={16}
+                      strokeWidth={1.5}
+                      className="text-gray-600 flex-shrink-0"
+                    />
                   )}
-                  <span className="text-sm text-gray-900 truncate">{file.name}</span>
+                  <span className="text-sm text-gray-900 truncate">
+                    {file.name}
+                  </span>
+                  {file.protected && (
+                    <Lock
+                      size={14}
+                      strokeWidth={1.5}
+                      className="text-gray-600 flex-shrink-0"
+                    />
+                  )}
                 </div>
-                <div className="text-sm text-gray-600">{file.size || '—'}</div>
+                <div className="text-sm text-gray-600">
+                  {file.size ? file.size : '—'}
+                </div>
                 <div className="text-sm text-gray-600">{file.modified}</div>
                 <div className="flex justify-end">
                   <button className="p-1 hover:bg-gray-200 rounded transition-colors opacity-0 hover:opacity-100">
-                    <MoreVertical size={16} strokeWidth={1.5} className="text-gray-600" />
+                    <MoreVertical
+                      size={16}
+                      strokeWidth={1.5}
+                      className="text-gray-600"
+                    />
                   </button>
                 </div>
               </div>
@@ -235,23 +278,61 @@ export function FileApp() {
           <div className="grid grid-cols-4 gap-8">
             <div>
               <p className="text-xs text-gray-600 font-medium">Name</p>
-              <p className="text-sm text-gray-900 mt-1">{selectedFile.name}</p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-sm text-gray-900">{selectedFile.name}</p>
+                {selectedFile.protected && <Lock size={14} />}
+              </div>
             </div>
             <div>
               <p className="text-xs text-gray-600 font-medium">Type</p>
-              <p className="text-sm text-gray-900 mt-1 capitalize">{selectedFile.type}</p>
+              <p className="text-sm text-gray-900 mt-1 capitalize">
+                {selectedFile.type}
+              </p>
             </div>
             <div>
               <p className="text-xs text-gray-600 font-medium">Size</p>
-              <p className="text-sm text-gray-900 mt-1">{selectedFile.size || '—'}</p>
+              <p className="text-sm text-gray-900 mt-1">
+                {selectedFile.size || '—'}
+              </p>
             </div>
             <div>
               <p className="text-xs text-gray-600 font-medium">Modified</p>
-              <p className="text-sm text-gray-900 mt-1">{selectedFile.modified}</p>
+              <p className="text-sm text-gray-900 mt-1">
+                {selectedFile.modified}
+              </p>
             </div>
           </div>
         </div>
       )}
+
+      {/* File preview windows */}
+      {openedFiles.map((window, index) => (
+        <Window
+          key={window.instanceId}
+          title={window.file.name}
+          supportDark
+          onClose={() => handleCloseFile(window.instanceId)}
+          initialX={200 + index * 30}
+          initialY={150 + index * 30}
+          width={800}
+          height={600}
+        >
+          <div className="p-6">{getFileComponent(window.file.id)}</div>
+        </Window>
+      ))}
+
+      {/* Password Dialog */}
+      <PasswordDialog
+        isOpen={passwordDialogOpen}
+        title="Access Required"
+        onSubmit={handlePasswordSubmit}
+        onCancel={() => {
+          setPasswordDialogOpen(false);
+          setPendingFile(null);
+          setPasswordError(false);
+        }}
+        isError={passwordError}
+      />
     </div>
   );
 }
