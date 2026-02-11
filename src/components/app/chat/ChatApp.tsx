@@ -19,10 +19,13 @@ export function ChatApp() {
     (conv) => conv.id === selectedConversationId,
   );
   const [messageInput, setMessageInput] = useState('');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop =
+        messagesContainerRef.current.scrollHeight;
+    }
   }, [selectedConversation?.messages]);
 
   const handleSendMessage = () => {
@@ -141,6 +144,7 @@ export function ChatApp() {
         {/* Messages */}
         {selectedConversation && (
           <div
+            ref={messagesContainerRef}
             className={`flex-1 overflow-y-auto p-6 space-y-4 ${
               !ndaSigned ? 'blur-sm' : ''
             }`}
@@ -191,7 +195,6 @@ export function ChatApp() {
                 </div>
               </div>
             ))}
-            <div ref={messagesEndRef} />
           </div>
         )}
 

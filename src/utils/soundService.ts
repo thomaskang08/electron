@@ -1,5 +1,4 @@
-import bgMusic from '../assets/bgMusic.mp3';
-import bgMusic2 from '../assets/bgMusic2.mp3';
+import bgMusic from '../assets/bgMusic2.mp3';
 import clickSound from '../assets/click.mp3';
 import sidebarSwitchSound from '../assets/sidebar-switch.mp3';
 import sidebarLockedSound from '../assets/sidebar-locked.mp3';
@@ -49,27 +48,12 @@ Object.entries(soundFileMap).forEach(([name, path]) => {
 
 let muted = false;
 
-// Background music elements
-const backgroundMusic1 = new Audio();
-backgroundMusic1.src = bgMusic2;
-backgroundMusic1.volume = 0.3;
-
-const backgroundMusic2 = new Audio();
-backgroundMusic2.src = bgMusic;
-backgroundMusic2.volume = 0.3;
-
-// Set up alternating playback
-backgroundMusic1.addEventListener('ended', () => {
-  if (!muted) {
-    backgroundMusic2.play().catch(() => {});
-  }
-});
-
-backgroundMusic2.addEventListener('ended', () => {
-  if (!muted) {
-    backgroundMusic1.play().catch(() => {});
-  }
-});
+// Background music element
+const backgroundMusic = new Audio();
+backgroundMusic.src = bgMusic;
+backgroundMusic.volume = 0.3;
+backgroundMusic.preload = 'auto';
+backgroundMusic.loop = true;
 
 export function playSound(name: SoundName, volume: number = 1) {
   const audio = sounds[name];
@@ -87,7 +71,7 @@ export function playSound(name: SoundName, volume: number = 1) {
 export function playBackgroundMusic() {
   if (muted) return;
   try {
-    backgroundMusic1.play().catch(() => {});
+    backgroundMusic.play().catch(() => {});
   } catch {
     // Silently ignore any playback errors
   }
@@ -95,10 +79,8 @@ export function playBackgroundMusic() {
 
 export function stopBackgroundMusic() {
   try {
-    backgroundMusic1.pause();
-    backgroundMusic1.currentTime = 0;
-    backgroundMusic2.pause();
-    backgroundMusic2.currentTime = 0;
+    backgroundMusic.pause();
+    backgroundMusic.currentTime = 0;
   } catch {
     // Silently ignore any errors
   }

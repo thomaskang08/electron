@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/control-has-associated-label */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import lauraDesk from '../../../assets/laura-office-desk.png';
@@ -6,7 +7,7 @@ import { useDragStore } from '../../../stores/dragStore';
 import { useChatStore } from '../../../stores/chatStore';
 import { useEmailStore } from '../../../stores/emailStore';
 import { useFileStore } from '../../../stores/fileStore';
-import { playSound } from '../../../utils/soundService';
+import { playSound, playBackgroundMusic } from '../../../utils/soundService';
 
 export function Start() {
   const [showConfirm, setShowConfirm] = useState(false);
@@ -21,6 +22,7 @@ export function Start() {
 
   const handlePlay = () => {
     playSound('click');
+    playBackgroundMusic();
     setShowGameStart(false);
     setGameFinished(false);
   };
@@ -99,6 +101,11 @@ export function Start() {
         initial={{ scale: 7 }}
         animate={{ scale: 1 }}
         transition={{ duration: 2, ease: 'easeOut' }}
+      />
+
+      <button
+        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[30vw] h-[25vw] cursor-pointer z-10"
+        onClick={handleRestart}
       />
 
       <motion.div
