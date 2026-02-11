@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Mail, MessageSquare, FileText, Cctv } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { TopBar } from './TopBar';
@@ -10,6 +10,7 @@ import { Control } from '../control/Control';
 import { PasswordDialog } from '../../ui/PasswordDialog';
 import { Cover } from '../scene/Cover';
 import { useGameStore } from '../../../stores/gameStore';
+import { playSound } from '../../../utils/soundService';
 
 const sidebarItems: SidebarItem[] = [
   {
@@ -42,19 +43,40 @@ export function Layout() {
   );
   const [passwordError, setPasswordError] = useState(false);
   const [passwordSuccess, setPasswordSuccess] = useState(false);
-  const { sidebarLocked, unlockSidebar, loggedIn } = useGameStore();
+  const { sidebarLocked, unlockSidebar, loggedIn, startGameTimer, incrementGameTime } = useGameStore();
+
+  // Start timer when user logs in
+  useEffect(() => {
+    if (loggedIn) {
+      startGameTimer();
+    }
+  }, [loggedIn, startGameTimer]);
+
+  // Increment game time every minute (every 60000ms, elapsed time advances by 5 minutes)
+  useEffect(() => {
+    if (!loggedIn) return;
+
+    const interval = setInterval(() => {
+      incrementGameTime();
+    }, 60000); // Every 60 seconds
+
+    return () => clearInterval(interval);
+  }, [loggedIn, incrementGameTime]);
 
   const handleItemClick = (itemId: string) => {
     if (sidebarLocked.includes(itemId)) {
+      playSound('sidebar-locked');
       setSelectedLockedItem(itemId);
       setShowPasswordDialog(true);
     } else {
+      playSound('sidebar-switch');
       setActiveItem(itemId);
     }
   };
 
   const handlePasswordSubmit = (password: string) => {
     if (selectedLockedItem === 'email' && password === '1766') {
+      playSound('success');
       setPasswordSuccess(true);
       setTimeout(() => {
         unlockSidebar('email');
@@ -65,6 +87,7 @@ export function Layout() {
         setPasswordError(false);
       }, 1500);
     } else {
+      playSound('password-fail');
       setPasswordError(true);
       setTimeout(() => setPasswordError(false), 400);
     }

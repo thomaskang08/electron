@@ -12,7 +12,7 @@ export function Nda() {
             NON-DISCLOSURE AGREEMENT
           </h2>
           <p className="text-xs text-gray-500">
-            Effective Date: January 1, 2025
+            Effective Date: January 29, 2030
           </p>
         </div>
 
@@ -38,45 +38,6 @@ export function Nda() {
               client information, security protocols, and any other proprietary
               information marked as confidential or understood to be
               confidential in nature.
-            </p>
-          </section>
-
-          <section>
-            <h3 className="font-semibold text-gray-900 mb-2">3. OBLIGATIONS</h3>
-            <p>The Receiving Party agrees to:</p>
-            <ul className="list-disc list-inside mt-2 ml-2 space-y-1">
-              <li>Maintain confidentiality of all proprietary information</li>
-              <li>Limit access to information on a need-to-know basis</li>
-              <li>
-                Implement reasonable security measures to protect information
-              </li>
-              <li>
-                Not disclose information to third parties without written
-                consent
-              </li>
-              <li>
-                Return or destroy confidential information upon termination
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h3 className="font-semibold text-gray-900 mb-2">4. TERM</h3>
-            <p>
-              This agreement is effective as of the date of employment and
-              continues for a period of three (3) years following termination of
-              employment.
-            </p>
-          </section>
-
-          <section>
-            <h3 className="font-semibold text-gray-900 mb-2">
-              5. ACKNOWLEDGMENT
-            </h3>
-            <p className="italic text-gray-600">
-              By accessing your email account, you acknowledge that you have
-              read, understood, and agree to be bound by the terms of this
-              Non-Disclosure Agreement.
             </p>
           </section>
 

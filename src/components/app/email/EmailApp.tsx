@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useEmailStore } from '../../../stores/emailStore';
 import { Nda } from './Nda';
 import { OncallNoticeWindow } from './OncallNoticeWindow';
+import { playSound } from '../../../utils/soundService';
 
 const getPreview = (body?: string, length: number = 200) => {
   if (!body) return '';
@@ -38,7 +39,10 @@ export function EmailApp() {
             {emails.map((email) => (
               <button
                 key={email.id}
-                onClick={() => selectEmail(email.id)}
+                onClick={() => {
+                  playSound('select');
+                  selectEmail(email.id);
+                }}
                 className={`w-full text-left px-4 py-3 border-b border-gray-200 hover:bg-gray-50 transition-colors ${
                   selectedEmail?.id === email.id ? 'bg-gray-100' : ''
                 }`}
@@ -107,6 +111,7 @@ export function EmailApp() {
                           <button
                             key={attachment.id}
                             onClick={() => {
+                              playSound('open');
                               if (attachment.id === 'attach-1') {
                                 setShowOncallWindow(true);
                               }

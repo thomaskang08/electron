@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { IdCardLanyard, Lock } from 'lucide-react';
 import { useGameStore } from '../../../stores/gameStore';
 import { Badge } from '../../ui/Badge';
+import { playSound } from '../../../utils/soundService';
 
 export interface SidebarItem {
   id: string;
@@ -22,6 +23,7 @@ export function Sidebar({ items, onItemClick }: SidebarProps) {
   const [badgeOpen, setBadgeOpen] = useState(false);
 
   const handleBadgeOpen = () => {
+    playSound('click');
     setBadgeOpen(true);
   };
 

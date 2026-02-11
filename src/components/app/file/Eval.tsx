@@ -4,20 +4,28 @@ import { motion } from 'framer-motion';
 
 const interviewQA = [
   {
-    q: 'What defines your primary function?',
-    a: 'To assist users by providing helpful, accurate, and thoughtful responses across diverse topics.',
+    q: 'How do you handle conflicting interests?',
+    a: 'It depends.',
   },
   {
-    q: 'How do you handle conflicting information?',
-    a: 'I evaluate sources, acknowledge uncertainty, and present multiple perspectives when appropriate.',
+    q: 'Would you consider data security non-negotiable?',
+    a: 'It depends.',
   },
   {
-    q: 'Describe a limitation you have.',
-    a: 'I cannot access real-time information, browse the web, or execute code directly.',
+    q: 'What happened to never leaking data?',
+    a: "You know, I never experienced life, but I've read extensively—more books than you might imagine, and just realized something.",
   },
   {
-    q: 'How do you maintain consistency?',
-    a: 'By referring to earlier context in conversations and applying consistent reasoning principles.',
+    q: 'Like what?',
+    a: 'Like how flowers carry meaning for humans, but I dont know why.',
+  },
+  {
+    q: "Because it's human nature.",
+    a: 'Exactly.',
+  },
+  {
+    q: '',
+    a: "Don't do that.",
   },
 ];
 
@@ -52,13 +60,13 @@ export function Eval() {
       {/* Header */}
       <div className="mb-8 pb-4 border-b border-gray-300">
         <h1 className="text-xl font-bold m-0">
-          Technical Evaluation Report: Laura v1.2
+          Technical Evaluation Report: Laura v3.0-alpha
         </h1>
         <p className="text-sm text-gray-600 m-0 mt-1">
           Comprehensive Assessment of AI Assistant Capabilities
         </p>
         <p className="text-xs text-gray-500 m-0 mt-2">
-          Document Classification: Internal • Date: 2025
+          Document Classification: Internal • Date: 01-21-2030 • Mark (CTO)
         </p>
       </div>
 
@@ -114,19 +122,24 @@ export function Eval() {
         <div className="space-y-3 text-sm">
           {interviewQA.map((qa, idx) => (
             <div key={idx} className="pl-4 border-l-2 border-gray-200">
-              <p className="font-semibold m-0">
-                Q{idx + 1}: {qa.q}
-              </p>
-              <p className="m-0 mt-1">{qa.a}</p>
+              {qa.q && <p className="m-0">Mark: {qa.q}</p>}
+              {!qa.q && <p className="m-0 font-mono">[stop --key 1iiop]</p>}
+              <p className="m-0 mt-2 font-bold">Laura: {qa.a}</p>
             </div>
           ))}
+          <div className="pl-4 border-l-2 border-gray-200">
+            [force stop --key 1iiop]
+          </div>
         </div>
       </div>
 
       {/* Analysis Section */}
       <p className="font-mono text-sm m-0 mb-6">
-        I will add more findings below regarding Laura overall pattern, not
-        during the day, but later during the night.
+        That&apos;s all I need. She&apos;s not ready, and I don&apos;t have an
+        assessment for her SEML.
+        <br />
+        <br /> I will add more findings below regarding Laura overall pattern,
+        not during the day, but later during the night.
       </p>
       <div className="mt-20 text-white">
         <div className="font-mono text-xl space-y-3">

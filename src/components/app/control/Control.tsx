@@ -4,6 +4,7 @@ import { LineAnimationArt } from '../../ui/LineAnimationArt';
 import { LauraGenerativeArt } from '../../ui/StripeArtAnimation';
 import { FlowerAnimationArt } from '../../ui/FlowerAnimationArt';
 import { useGameStore } from '../../../stores/gameStore';
+import { playSound } from '../../../utils/soundService';
 
 export function Control(): React.ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -129,7 +130,7 @@ export function Control(): React.ReactElement {
       {/* Header - Foreground */}
       <div className="relative z-10 p-6">
         <h1 className="w-fit text-sm font-medium text-gray-900 backdrop-blur-sm">
-          Laura Monitor Center v1.0b
+          Monitor Center v3.0-alpha
         </h1>
       </div>
       {/* Control Panel - Bottom Left */}
@@ -169,6 +170,7 @@ export function Control(): React.ReactElement {
                   onChange={({ target: { value } }) => {
                     setT(value);
                     if (value === '0x84XX5') {
+                      playSound('success');
                       setStep(0);
                       setControlSolved(true);
                     }
@@ -197,6 +199,7 @@ export function Control(): React.ReactElement {
             <div className="flex justify-end">
               <button
                 onClick={() => {
+                  playSound('game-finish');
                   setGameFinished(true);
                   setShowGameStart(true);
                 }}

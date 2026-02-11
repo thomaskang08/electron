@@ -13,7 +13,7 @@ const timelineItems: TimelineItem[] = [
     date: 'November 2029',
     title: 'Laura v3.0 - AGI Breakthrough',
     description:
-      'Achieved unprecedented reasoning capabilities and general problem-solving across multiple domains. Laura.ai reaches 10M+ active users worldwide.',
+      'Achieved unprecedented reasoning capabilities and general problem-solving across multiple domains. V3 planned for public release in early 2030 with enhanced safety and alignment features.',
   },
   {
     date: 'June 2029',

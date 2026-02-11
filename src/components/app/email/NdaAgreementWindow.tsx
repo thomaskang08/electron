@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Window } from '../../ui/Window';
 import signatureImage from '../../../assets/signature.png';
 import { useGameStore } from '../../../stores/gameStore';
+import { playSound } from '../../../utils/soundService';
 
 interface NdaAgreementWindowProps {
   onClose: () => void;
@@ -108,6 +109,7 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
                   onChange={(e) => {
                     setPrintedName(e.target.value);
                     if (e.target.value === 'Trent Tres') {
+                      playSound('signature');
                       setNdaSigned(true);
                     }
                   }}

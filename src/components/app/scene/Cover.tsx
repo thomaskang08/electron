@@ -2,9 +2,11 @@ import { Fingerprint } from 'lucide-react';
 import { motion } from 'framer-motion';
 import lauraDesk from '../../../assets/nature.png';
 import { useGameStore } from '../../../stores/gameStore';
+import { playSound } from '../../../utils/soundService';
 
 export function Cover() {
   const setLoggedIn = useGameStore((state) => state.setLoggedIn);
+  const getGameTime = useGameStore((state) => state.getGameTime);
   const time = new Date(2030, 0, 30); // January 30, 2030
 
   const dateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -13,6 +15,7 @@ export function Cover() {
     day: 'numeric',
   });
   const dateString = dateFormatter.format(time);
+  const timeString = getGameTime();
 
   return (
     <div className="w-screen h-screen bg-white">
@@ -32,10 +35,18 @@ export function Cover() {
 
         <div className="relative z-10 mt-10 h-full gap-8 ">
           <div className="text-center flex flex-col gap-8">
-            <p className="text-2xl text-gray-700">{dateString}</p>
+            <div>
+              <div className="text-4xl text-gray-600 font-mono">
+                {timeString}
+              </div>
+              <p className="text-xl text-gray-500">{dateString}</p>
+            </div>
             <div className="flex flex-col items-center gap-3">
               <button
-                onClick={() => setLoggedIn(true)}
+                onClick={() => {
+                  playSound('login');
+                  setLoggedIn(true);
+                }}
                 className="cursor-pointer hover:opacity-70 transition-opacity"
                 aria-label="Login with fingerprint"
               >

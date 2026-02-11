@@ -9,6 +9,8 @@ export interface GameState {
   showGameStart: boolean;
   loggedIn: boolean;
   gameFinished: boolean;
+  gameStartTime: number | null;
+  gameElapsedMinutes: number;
 }
 
 interface GameStore extends GameState {
@@ -22,6 +24,9 @@ interface GameStore extends GameState {
   setShowGameStart: (show: boolean) => void;
   setLoggedIn: (loggedIn: boolean) => void;
   setGameFinished: (finished: boolean) => void;
+  startGameTimer: () => void;
+  incrementGameTime: () => void;
+  getGameTime: () => string;
   resetToInitialState: () => void;
 }
 
@@ -33,11 +38,13 @@ const initialState: GameState = {
   showGameStart: true,
   loggedIn: false,
   gameFinished: false,
+  gameStartTime: null,
+  gameElapsedMinutes: 0,
 };
 
 export const useGameStore = create<GameStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
   ...initialState,
 
   lockSidebar: (item) =>
@@ -84,6 +91,27 @@ export const useGameStore = create<GameStore>()(
     set({
       gameFinished: finished,
     }),
+
+  startGameTimer: () =>
+    set({
+      gameStartTime: Date.now(),
+      gameElapsedMinutes: 0,
+    }),
+
+  incrementGameTime: () =>
+    set((state) => ({
+      gameElapsedMinutes: state.gameElapsedMinutes + 5,
+    })),
+
+  getGameTime: () => {
+    const state = get();
+    const totalMinutes = 180 + state.gameElapsedMinutes;
+    const hours = Math.floor(totalMinutes / 60) % 24;
+    const minutes = totalMinutes % 60;
+    const displayHours = hours % 12 || 12;
+    const period = hours < 12 ? 'AM' : 'PM';
+    return `${String(displayHours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${period}`;
+  },
 
   resetToInitialState: () =>
     set(initialState),

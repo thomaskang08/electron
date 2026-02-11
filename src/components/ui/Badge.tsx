@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useGameStore } from '../../stores/gameStore';
+import { playSound } from '../../utils/soundService';
 
 interface BadgeProps {
   isOpen: boolean;
@@ -10,7 +11,9 @@ interface BadgeProps {
 export function Badge({ isOpen, onClose }: BadgeProps) {
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
+  const [imageRotate, setImageRotate] = useState(0);
   const badgeRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
   const { ndaSigned, badgeActivated, setBadgeActivated } = useGameStore(
     (state) => state,
   );
@@ -47,11 +50,26 @@ export function Badge({ isOpen, onClose }: BadgeProps) {
     setRotation({ x: 0, y: 0 });
   };
 
+  const handleImageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!imageRef.current) return;
+
+    const rect = imageRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const rotationAmount = (x / rect.width) * 20 - 10; // Range from -10 to 10
+
+    setImageRotate(rotationAmount);
+  };
+
+  const handleImageMouseLeave = () => {
+    setImageRotate(0);
+  };
+
   const handleCornerClick = (
     corner: keyof typeof cornerStates,
     event: React.MouseEvent,
   ) => {
     event.stopPropagation();
+    playSound('click');
 
     setCornerStates((prev) => {
       const current = prev[corner];
@@ -71,7 +89,10 @@ export function Badge({ isOpen, onClose }: BadgeProps) {
       return;
     }
 
-    setBadgeActivated(isPattern);
+    if (isPattern) {
+      playSound('badge-unlock');
+      setBadgeActivated(true);
+    }
   }, [badgeActivated, isPattern, setBadgeActivated]);
 
   if (!isOpen) return null;
@@ -119,13 +140,25 @@ export function Badge({ isOpen, onClose }: BadgeProps) {
         <div className="flex p-3 px-10">laura.ai</div>
 
         {/* Image in the middle */}
-        <div className="flex items-center justify-center p-8 min-h-64 border m-2">
-          {/* <img
-            src={imageSrc}
-            alt={name}
-            className="max-w-full max-h-48 object-contain"
-          /> */}
-        </div>
+        <div
+          ref={imageRef}
+          className="flex items-center justify-center min-h-64 border m-2"
+          onMouseMove={handleImageMouseMove}
+          onMouseLeave={handleImageMouseLeave}
+          style={{
+            backgroundColor: '#e5e5f7',
+            opacity: badgeActivated ? 0.8 : 0.1,
+            backgroundImage: `
+              linear-gradient(135deg, #3a3a3a 25%, transparent 25%),
+              linear-gradient(225deg, #3a3a3a 25%, transparent 25%),
+              linear-gradient(45deg, #3a3a3a 25%, transparent 25%),
+              linear-gradient(315deg, #3a3a3a 25%, #e5e5f7 25%)
+            `,
+            backgroundPosition: `${imageRotate}px 0, ${imageRotate}px 0, 0 0, 0 0`,
+            backgroundSize: '20px 20px',
+            backgroundRepeat: 'repeat',
+          }}
+        />
 
         {/* Name at bottom */}
         <div

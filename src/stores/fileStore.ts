@@ -34,7 +34,7 @@ const initialFiles: FileItem[] = [
     name: 'shared',
     type: 'folder',
     parentId: 'root',
-    modified: 'Today',
+    modified: 'Now',
     size: null,
     protected: true,
     password: 'dsfe23few',
@@ -44,7 +44,7 @@ const initialFiles: FileItem[] = [
     name: 'eval',
     type: 'folder',
     parentId: 'root',
-    modified: 'Today',
+    modified: '2 weeks ago',
     size: null,
     protected: false,
   },
@@ -64,7 +64,7 @@ const initialFiles: FileItem[] = [
     name: 'notice.txt',
     type: 'file',
     parentId: 'root',
-    modified: 'Today',
+    modified: '2 days ago',
     size: '12 KB',
     protected: false,
   },
@@ -73,16 +73,16 @@ const initialFiles: FileItem[] = [
     name: 'oncall_quickstart.md',
     type: 'file',
     parentId: 'root',
-    modified: 'Today',
+    modified: '1 week ago',
     size: '8 KB',
     protected: false,
   },
   {
     id: '6',
-    name: 'laura_eval_week1.md',
+    name: 'eval_followup.md',
     type: 'file',
     parentId: '2',
-    modified: 'Today',
+    modified: '3 days ago',
     size: '8 KB',
     protected: true,
     password: 'loev?',
@@ -98,32 +98,31 @@ const initialState: FileState = {
 export const useFileStore = create<FileStore>()(
   persist(
     (set, get) => ({
-  ...initialState,
+      ...initialState,
 
-  setCurrentPath: (path) =>
-    set({
-      currentPath: path,
-      selectedFile: null,
-    }),
+      setCurrentPath: (path) =>
+        set({
+          currentPath: path,
+          selectedFile: null,
+        }),
 
-  setSelectedFile: (file) =>
-    set({
-      selectedFile: file,
-    }),
+      setSelectedFile: (file) =>
+        set({
+          selectedFile: file,
+        }),
 
-  getFilesForPath: (parentId) => {
-    return get().files.filter((file) => file.parentId === parentId);
-  },
+      getFilesForPath: (parentId) => {
+        return get().files.filter((file) => file.parentId === parentId);
+      },
 
-  unlockFile: (fileId) =>
-    set((state) => ({
-      files: state.files.map((file) =>
-        file.id === fileId ? { ...file, protected: false } : file,
-      ),
-    })),
+      unlockFile: (fileId) =>
+        set((state) => ({
+          files: state.files.map((file) =>
+            file.id === fileId ? { ...file, protected: false } : file,
+          ),
+        })),
 
-  resetToInitialState: () =>
-    set(initialState),
+      resetToInitialState: () => set(initialState),
     }),
     {
       name: 'file-store',

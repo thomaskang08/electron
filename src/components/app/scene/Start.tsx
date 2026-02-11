@@ -6,6 +6,7 @@ import { useDragStore } from '../../../stores/dragStore';
 import { useChatStore } from '../../../stores/chatStore';
 import { useEmailStore } from '../../../stores/emailStore';
 import { useFileStore } from '../../../stores/fileStore';
+import { playSound } from '../../../utils/soundService';
 
 export function Start() {
   const [showConfirm, setShowConfirm] = useState(false);
@@ -19,6 +20,7 @@ export function Start() {
   const resetFileStore = useFileStore((state) => state.resetToInitialState);
 
   const handlePlay = () => {
+    playSound('click');
     setShowGameStart(false);
     setGameFinished(false);
   };
@@ -32,13 +34,15 @@ export function Start() {
   };
 
   const handleConfirmRestart = () => {
+    playSound('click');
     setShowConfirm(false);
     resetGameStore();
     resetDragStore();
     resetChatStore();
     resetEmailStore();
     resetFileStore();
-    handlePlay();
+    setShowGameStart(false);
+    setGameFinished(false);
   };
 
   return (
@@ -69,7 +73,10 @@ export function Start() {
 
             <div className="flex justify-end gap-2 p-4 border-t border-gray-200">
               <button
-                onClick={() => setShowConfirm(false)}
+                onClick={() => {
+                  playSound('click');
+                  setShowConfirm(false);
+                }}
                 className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
               >
                 Cancel
@@ -85,13 +92,21 @@ export function Start() {
         </div>
       )}
 
-      <img
+      <motion.img
         src={lauraDesk}
         alt="Laura's Office Desk"
         className="w-full h-full object-cover absolute inset-0"
+        initial={{ scale: 7 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 2, ease: 'easeOut' }}
       />
 
-      <div className="absolute top-8 right-8 z-10 text-right">
+      <motion.div
+        className="absolute top-8 right-8 z-10 text-right"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.7 }}
+      >
         <h1 className="text-4xl font-bold text-black mb-2">laura.ai</h1>
         <p className="text-lg text-gray-700 mb-6">a digital mystery</p>
         <button
@@ -100,7 +115,7 @@ export function Start() {
         >
           {gameFinished ? 'Restart' : 'Start'}
         </button>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -44,7 +44,7 @@ const initialEmails: Email[] = [
     id: '3',
     from: 'dev@laura.ai',
     subject: 'On-Call Shift Notice: Your Rotation Has Started',
-    date: 'Today 10:00 PM',
+    date: 'Today 03:00 AM',
     body: 'Developer On-Call Notice\n\nThis is an automated notification that your on-call shift has begun.',
     read: false,
     starred: false,
@@ -61,7 +61,7 @@ const initialEmails: Email[] = [
     id: '1',
     from: 'hr@laura.ai',
     subject: 'ACTION REQUIRED: NDA Signature - Immediate Compliance Needed',
-    date: 'Today 9:01 AM',
+    date: 'Today 12:01 AM',
     read: false,
     starred: false,
   },
@@ -70,8 +70,8 @@ const initialEmails: Email[] = [
     from: 'announcement@laura.ai',
     subject:
       'Company-Wide Announcement: Enhanced Security and Privacy Measures',
-    date: 'Today 9:00 AM',
-    body: 'All Team Members,\n\nDue to the incident, enhanced security and privacy measures are now enforced across all Laura.ai systems effective immediately.\n\nKey Changes:\n\n• All emails dated in 2027 have been deleted from the system\n• All chat messages across all channels have been wiped\n• File permissions have been updated with stricter access controls\n• Multi-factor authentication is now mandatory for all accounts\n• Data retention policies have been revised and enforced\n\nWhat This Means for You:\n- Review and update your file access permissions\n- Re-authenticate all connected applications\n- Contact IT if you require access to specific archived materials\n\nWe appreciate your understanding as we prioritize the security and privacy of our systems and data.\n\nFor questions or concerns, please reach out to security@laura.ai.\n\nThank you,\nLaura.ai Leadership Team',
+    date: 'Today 12:00 AM',
+    body: 'All Team Members,\n\nDue to the incident, enhanced security and privacy measures are now enforced across all Laura.ai systems effective immediately.\n\nKey Changes:\n\n• All emails dated prior to Today (01/30/2030) have been deleted from the system\n• All chat messages across all channels have been wiped\n• File permissions have been updated with stricter access controls\n• Badge authentication is now mandatory for all oncall\n• Data retention policies have been revised and enforced\n\nWhat This Means for You:\n- Review and update your file access permissions\n- Re-authenticate all connected applications\n- Contact IT if you require access to specific archived materials\n\nWe appreciate your understanding as we prioritize the security and privacy of our systems and data.\n\nFor questions or concerns, please reach out to security@laura.ai.\n\nThank you,\nLaura.ai Leadership Team',
     read: false,
     starred: false,
   },
@@ -89,87 +89,87 @@ const initialEmails: Email[] = [
 export const useEmailStore = create<EmailStore>()(
   persist(
     (set, get) => ({
-  emails: initialEmails,
-  selectedEmailId: initialEmails[3]?.id ?? null,
-  searchQuery: '',
-
-  addEmail: (email) =>
-    set((state) => ({
-      emails: [email, ...state.emails],
-    })),
-
-  removeEmail: (id) =>
-    set((state) => ({
-      emails: state.emails.filter((email) => email.id !== id),
-      selectedEmailId:
-        state.selectedEmailId === id ? null : state.selectedEmailId,
-    })),
-
-  updateEmail: (id, updates) =>
-    set((state) => ({
-      emails: state.emails.map((email) =>
-        email.id === id ? { ...email, ...updates } : email,
-      ),
-    })),
-
-  selectEmail: (id) =>
-    set((state) => {
-      // Mark email as read when selected
-      const updatedEmails =
-        id !== null
-          ? state.emails.map((email) =>
-              email.id === id ? { ...email, read: true } : email,
-            )
-          : state.emails;
-
-      return {
-        selectedEmailId: id,
-        emails: updatedEmails,
-      };
-    }),
-
-  setSearchQuery: (query) =>
-    set({
-      searchQuery: query,
-    }),
-
-  toggleRead: (id) =>
-    set((state) => ({
-      emails: state.emails.map((email) =>
-        email.id === id ? { ...email, read: !email.read } : email,
-      ),
-    })),
-
-  toggleStarred: (id) =>
-    set((state) => ({
-      emails: state.emails.map((email) =>
-        email.id === id ? { ...email, starred: !email.starred } : email,
-      ),
-    })),
-
-  getSelectedEmail: () => {
-    const state = get();
-    return state.emails.find((email) => email.id === state.selectedEmailId);
-  },
-
-  searchEmails: () => {
-    const state = get();
-    const query = state.searchQuery.toLowerCase();
-    if (!query) return state.emails;
-    return state.emails.filter(
-      (email) =>
-        email.subject.toLowerCase().includes(query) ||
-        email.from.toLowerCase().includes(query) ||
-        email.body?.toLowerCase().includes(query),
-    );
-  },
-
-  resetToInitialState: () =>
-    set({
       emails: initialEmails,
       selectedEmailId: initialEmails[3]?.id ?? null,
       searchQuery: '',
-    }),
+
+      addEmail: (email) =>
+        set((state) => ({
+          emails: [email, ...state.emails],
+        })),
+
+      removeEmail: (id) =>
+        set((state) => ({
+          emails: state.emails.filter((email) => email.id !== id),
+          selectedEmailId:
+            state.selectedEmailId === id ? null : state.selectedEmailId,
+        })),
+
+      updateEmail: (id, updates) =>
+        set((state) => ({
+          emails: state.emails.map((email) =>
+            email.id === id ? { ...email, ...updates } : email,
+          ),
+        })),
+
+      selectEmail: (id) =>
+        set((state) => {
+          // Mark email as read when selected
+          const updatedEmails =
+            id !== null
+              ? state.emails.map((email) =>
+                  email.id === id ? { ...email, read: true } : email,
+                )
+              : state.emails;
+
+          return {
+            selectedEmailId: id,
+            emails: updatedEmails,
+          };
+        }),
+
+      setSearchQuery: (query) =>
+        set({
+          searchQuery: query,
+        }),
+
+      toggleRead: (id) =>
+        set((state) => ({
+          emails: state.emails.map((email) =>
+            email.id === id ? { ...email, read: !email.read } : email,
+          ),
+        })),
+
+      toggleStarred: (id) =>
+        set((state) => ({
+          emails: state.emails.map((email) =>
+            email.id === id ? { ...email, starred: !email.starred } : email,
+          ),
+        })),
+
+      getSelectedEmail: () => {
+        const state = get();
+        return state.emails.find((email) => email.id === state.selectedEmailId);
+      },
+
+      searchEmails: () => {
+        const state = get();
+        const query = state.searchQuery.toLowerCase();
+        if (!query) return state.emails;
+        return state.emails.filter(
+          (email) =>
+            email.subject.toLowerCase().includes(query) ||
+            email.from.toLowerCase().includes(query) ||
+            email.body?.toLowerCase().includes(query),
+        );
+      },
+
+      resetToInitialState: () =>
+        set({
+          emails: initialEmails,
+          selectedEmailId: initialEmails[3]?.id ?? null,
+          searchQuery: '',
+        }),
     }),
     {
       name: 'email-store',

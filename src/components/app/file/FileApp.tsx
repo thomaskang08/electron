@@ -17,6 +17,7 @@ import { Notice } from './Notice';
 import { Oncall } from './Oncall';
 import { Eval } from './Eval';
 import { useFileStore, FileItem } from '../../../stores/fileStore';
+import { playSound } from '../../../utils/soundService';
 
 interface BreadcrumbItem {
   name: string;
@@ -59,13 +60,16 @@ export function FileApp() {
       setPendingFile(file);
       setPasswordDialogOpen(true);
       setPasswordError(false);
+      playSound('sidebar-locked');
     } else {
+      playSound('open');
       setCurrentPath(file.id);
     }
   };
 
   const handleNavigateBack = () => {
     if (currentPath !== 'root') {
+      playSound('click');
       setCurrentPath('root');
     }
   };
@@ -92,7 +96,9 @@ export function FileApp() {
         setPendingFile(file);
         setPasswordDialogOpen(true);
         setPasswordError(false);
+        playSound('sidebar-locked');
       } else {
+        playSound('open');
         const instanceId = `${file.id}-${Date.now()}`;
         setOpenedFiles([...openedFiles, { instanceId, file }]);
       }
@@ -107,6 +113,7 @@ export function FileApp() {
 
   const handlePasswordSubmit = (password: string) => {
     if (password === pendingFile?.password) {
+      playSound('success');
       setPasswordError(false);
       setPasswordDialogOpen(false);
       if (pendingFile) {
@@ -122,6 +129,7 @@ export function FileApp() {
         setPendingFile(null);
       }
     } else {
+      playSound('password-fail');
       setPasswordError(true);
     }
   };
@@ -171,7 +179,10 @@ export function FileApp() {
                     />
                   )}
                   <button
-                    onClick={() => setCurrentPath(breadcrumb.path)}
+                    onClick={() => {
+                      playSound('click');
+                      setCurrentPath(breadcrumb.path);
+                    }}
                     className="text-sm text-gray-700 hover:text-gray-900 transition-colors"
                   >
                     {breadcrumb.name}
@@ -217,10 +228,12 @@ export function FileApp() {
               key={file.id}
               role="button"
               tabIndex={0}
-              onClick={() => setSelectedFile(file)}
+              onClick={() => {
+                setSelectedFile(file);
+              }}
               onDoubleClick={() => handleFileDoubleClick(file)}
               onKeyDown={(e) => handleFileRowKeyDown(e, file)}
-              className={`px-6 py-3 hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-200 last:border-b-0 ${
+              className={`px-6 py-3 hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-200 last:border-b-0 select-none ${
                 selectedFile?.id === file.id ? 'bg-gray-100' : ''
               }`}
             >

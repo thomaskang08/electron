@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Send, Paperclip, Dot, AlertCircle } from 'lucide-react';
 import { useChatStore } from '../../../stores/chatStore';
 import { useGameStore } from '../../../stores/gameStore';
+import { playSound } from '../../../utils/soundService';
+import { Avatar } from '../../ui/Avatar';
 
 export function ChatApp() {
   const conversations = useChatStore((state) => state.conversations);
@@ -11,26 +13,40 @@ export function ChatApp() {
   const selectConversation = useChatStore((state) => state.selectConversation);
   const addMessage = useChatStore((state) => state.addMessage);
   const ndaSigned = useGameStore((state) => state.ndaSigned);
+  const getGameTime = useGameStore((state) => state.getGameTime);
 
   const selectedConversation = conversations.find(
     (conv) => conv.id === selectedConversationId,
   );
-
   const [messageInput, setMessageInput] = useState('');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [selectedConversation?.messages]);
 
   const handleSendMessage = () => {
     if (messageInput.trim() && selectedConversation) {
+      const currentTime = getGameTime();
       addMessage(selectedConversation.id, {
         id: String(selectedConversation.messages.length + 1),
         sender: 'You',
         senderAvatar: '/avatars/y.jpg',
         content: messageInput,
-        timestamp: new Date().toLocaleTimeString('en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        timestamp: currentTime,
         isOwn: true,
       });
+      // Automatic reply
+      addMessage(selectedConversation.id, {
+        id: String(selectedConversation.messages.length + 2),
+        sender: selectedConversation.name,
+        senderAvatar: selectedConversation.avatar,
+        content:
+          "Automatic reply: Thank you for your message. I'm currently unavailable and will respond as soon as possible.",
+        timestamp: currentTime,
+        isOwn: false,
+      });
+      playSound('chat-send');
       setMessageInput('');
     }
   };
@@ -53,20 +69,29 @@ export function ChatApp() {
             {conversations.map((conv) => (
               <button
                 key={conv.id}
-                onClick={() => selectConversation(conv.id)}
+                onClick={() => {
+                  playSound('select');
+                  selectConversation(conv.id);
+                }}
                 className={`w-full text-left px-3 py-2 text-sm rounded transition-colors hover:bg-gray-200 ${
                   selectedConversationId === conv.id ? 'bg-gray-200' : ''
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-gray-700 font-medium">{conv.name}</p>
-                  </div>
-                  <div className="text-xs text-gray-600 truncate">
-                    {conv.messages[conv.messages.length - 1].timestamp}
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-gray-700 font-medium">{conv.name}</p>
+                      <div className="text-xs text-gray-600 truncate flex-shrink-0">
+                        {conv.messages[conv.messages.length - 1].timestamp}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-2 h-2 rounded-full bg-white border border-gray-900 flex-shrink-0" />
+                      <p className="text-xs text-gray-500">offline</p>
+                    </div>
                   </div>
                   {conv.unreadCount > 0 && (
-                    <span className="text-xs font-semibold text-gray-600 bg-white px-2 py-0.5 rounded-full flex-shrink-0 ml-2">
+                    <span className="text-xs font-semibold text-gray-600 bg-white px-2 py-0.5 rounded-full flex-shrink-0">
                       {conv.unreadCount}
                     </span>
                   )}
@@ -125,7 +150,7 @@ export function ChatApp() {
                 key={message.id}
                 className={`flex gap-3 ${message.isOwn ? 'flex-row-reverse' : ''}`}
               >
-                <div className="w-10 h-10 rounded border border-gray-300 flex-shrink-0" />
+                <Avatar sender={message.sender} />
                 <div
                   className={`flex-1 ${
                     message.isOwn ? 'items-end' : 'items-start'
@@ -142,7 +167,7 @@ export function ChatApp() {
                     </div>
                   )}
                   <p
-                    className={`text-sm mt-1 px-3 py-2 rounded ${
+                    className={`text-sm  px-3 py-2 rounded ${
                       message.isOwn
                         ? 'bg-gray-900 text-white rounded-bl-none'
                         : 'bg-gray-100 text-gray-700 rounded-bl-none'
@@ -166,6 +191,7 @@ export function ChatApp() {
                 </div>
               </div>
             ))}
+            <div ref={messagesEndRef} />
           </div>
         )}
 
@@ -181,7 +207,7 @@ export function ChatApp() {
             </button>
             <input
               type="text"
-              placeholder="Message #general"
+              placeholder="Type your message..."
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
