@@ -119,8 +119,8 @@ export function ChatApp() {
               <div className="text-gray-700">
                 <p className="font-medium">NDA Required</p>
                 <p className="text-xs text-gray-600 mt-1">
-                  You must sign the NDA to access chat starting January 15,
-                  2025.
+                  You must sign the NDA to access chat starting January 29,
+                  2030.
                 </p>
               </div>
             </div>
@@ -134,7 +134,7 @@ export function ChatApp() {
             <div className="text-gray-700">
               <p className="font-medium">Messages Deleted</p>
               <p className="text-xs text-gray-600 mt-1">
-                All messages prior to January 15, 2025 have been deleted due to
+                All messages prior to January 29, 2030 have been deleted due to
                 the security incident.
               </p>
             </div>
