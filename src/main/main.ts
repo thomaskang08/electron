@@ -81,6 +81,7 @@ const createWindow = async () => {
         : path.join(__dirname, '../../.erb/dll/preload.js'),
     },
   });
+  mainWindow.setFullScreen(true);
 
   mainWindow.loadURL(resolveHtmlPath('index.html'));
 

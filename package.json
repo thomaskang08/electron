@@ -184,8 +184,8 @@
     "webpack-merge": "^6.0.1"
   },
   "build": {
-    "productName": "ElectronReact",
-    "appId": "org.erb.ElectronReact",
+    "productName": "laura.ai",
+    "appId": "com.yourstudio.laura-ai",
     "asar": true,
     "afterSign": ".erb/scripts/notarize.js",
     "asarUnpack": "**\\*.{node,dll}",
@@ -225,7 +225,8 @@
     },
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "dir"
       ]
     },
     "linux": {
@@ -242,11 +243,7 @@
     "extraResources": [
       "./assets/**"
     ],
-    "publish": {
-      "provider": "github",
-      "owner": "electron-react-boilerplate",
-      "repo": "electron-react-boilerplate"
-    }
+    "publish": []
   },
   "collective": {
     "url": "https://opencollective.com/electron-react-boilerplate-594"

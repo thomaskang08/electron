@@ -70,10 +70,10 @@ export function Oncall() {
               L
             </span>
             <span className="absolute bottom-2 right-2 text-sm font-semibold">
-              ♥
+              X
             </span>
             <span className="absolute bottom-2 left-2 text-sm font-semibold">
-              X
+              ♥
             </span>
             <span className="absolute top-2 right-2 text-sm font-semibold">
               ?
