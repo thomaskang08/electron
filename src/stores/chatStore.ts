@@ -42,7 +42,7 @@ const initialConversations: Conversation[] = [
         id: '1',
         sender: 'Alex',
         senderAvatar: '/avatars/alex.jpg',
-        content: 'Did they really deleted everything?',
+        content: 'Did they really delete everything?',
         timestamp: '9:23am',
         isOwn: false,
       },
@@ -84,7 +84,7 @@ const initialConversations: Conversation[] = [
         id: '6',
         sender: 'You',
         senderAvatar: '/avatars/y.jpg',
-        content: "I don't see how to force set S and L.",
+        content: "I don't even see how to force set S and L.",
         timestamp: '9:43pm',
         isOwn: true,
       },
@@ -92,7 +92,7 @@ const initialConversations: Conversation[] = [
         id: '7',
         sender: 'Alex',
         senderAvatar: '/avatars/alex.jpg',
-        content: 'You can input T, the equation will take care of the rest.',
+        content: 'You can only set T, just find out what T should be from λ.',
         timestamp: '12:53pm',
         isOwn: false,
       },
@@ -100,7 +100,7 @@ const initialConversations: Conversation[] = [
         id: '8',
         sender: 'You',
         senderAvatar: '/avatars/y.jpg',
-        content: 'What equation?',
+        content: "What's λ?",
         timestamp: '12:54pm',
         isOwn: true,
       },
@@ -119,38 +119,38 @@ const initialConversations: Conversation[] = [
 export const useChatStore = create<ChatStore>()(
   persist(
     (set, get) => ({
-  conversations: initialConversations,
-  selectedConversationId: initialConversations[0]?.id ?? null,
-
-  selectConversation: (id) =>
-    set({
-      selectedConversationId: id,
-    }),
-
-  addMessage: (conversationId, message) =>
-    set((state) => ({
-      conversations: state.conversations.map((conv) =>
-        conv.id === conversationId
-          ? {
-              ...conv,
-              messages: [...conv.messages, message],
-            }
-          : conv,
-      ),
-    })),
-
-  getSelectedConversation: () => {
-    const state = get();
-    return state.conversations.find(
-      (conv) => conv.id === state.selectedConversationId,
-    );
-  },
-
-  resetToInitialState: () =>
-    set({
       conversations: initialConversations,
       selectedConversationId: initialConversations[0]?.id ?? null,
-    }),
+
+      selectConversation: (id) =>
+        set({
+          selectedConversationId: id,
+        }),
+
+      addMessage: (conversationId, message) =>
+        set((state) => ({
+          conversations: state.conversations.map((conv) =>
+            conv.id === conversationId
+              ? {
+                  ...conv,
+                  messages: [...conv.messages, message],
+                }
+              : conv,
+          ),
+        })),
+
+      getSelectedConversation: () => {
+        const state = get();
+        return state.conversations.find(
+          (conv) => conv.id === state.selectedConversationId,
+        );
+      },
+
+      resetToInitialState: () =>
+        set({
+          conversations: initialConversations,
+          selectedConversationId: initialConversations[0]?.id ?? null,
+        }),
     }),
     {
       name: 'chat-store',

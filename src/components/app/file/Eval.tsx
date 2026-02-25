@@ -182,7 +182,7 @@ export function Eval() {
             <span>=</span>
             <motion.span
               key={displayT}
-              className="ml-1 font-bold inline-block"
+              className="ml-1 font-bold inline-block select-text"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}

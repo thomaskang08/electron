@@ -12,7 +12,10 @@ interface NdaAgreementWindowProps {
 export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
   const { ndaSigned, setNdaSigned } = useGameStore();
   const [printedName, setPrintedName] = useState('');
+  const [showMarkBadge, setShowMarkBadge] = useState(false);
+  const [badgePosition, setBadgePosition] = useState({ top: 0, left: 0 });
   const contentRef = useRef<HTMLDivElement>(null);
+  const markSpanRef = useRef<HTMLSpanElement>(null);
 
   return (
     <Window
@@ -87,10 +90,50 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
             </p>
           </section>
 
-          <section className="bg-gray-100 border border-gray-300 p-4 rounded">
-            <p className="font-bold text-gray-900">
-              ⚠ WARNING: Signing this NDA is required for badge activation.
-            </p>
+          <section className="bg-gray-100 border border-gray-300 p-4 rounded relative">
+            <div className="relative inline-block">
+              <p className="font-bold text-gray-900">
+                ⚠ WARNING: Signing this NDA is required for badge activation.
+              </p>
+            </div>
+            <div className="absolute top-10 right-1 bg-yellow-100 border border-yellow-400 rounded p-3 w-58 z-10 shadow-lg">
+              <div>
+                <p>
+                  please understand, this is common practice. <br /> -{' '}
+                  <span
+                    ref={markSpanRef}
+                    onClick={() => {
+                      const rect = markSpanRef.current?.getBoundingClientRect();
+                      if (rect) {
+                        setBadgePosition({
+                          top: rect.bottom + 5,
+                          left: rect.left,
+                        });
+                      }
+                      setShowMarkBadge(!showMarkBadge);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        const rect =
+                          markSpanRef.current?.getBoundingClientRect();
+                        if (rect) {
+                          setBadgePosition({
+                            top: rect.bottom + 5,
+                            left: rect.left,
+                          });
+                        }
+                        setShowMarkBadge(!showMarkBadge);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    className="cursor-pointer underline hover:text-blue-600"
+                  >
+                    Mark
+                  </span>
+                </p>
+              </div>
+            </div>
           </section>
 
           <div className="mt-8 pt-6 border-t border-gray-200">
@@ -100,7 +143,7 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <p className="text-md text-gray-600 mb-1">
-                  Printed Name (Must match name in badge)
+                  Printed Name (Must match full name in badge)
                 </p>
                 <input
                   type="text"
@@ -148,6 +191,45 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
             </p>
           </div>
         </div>
+
+        {/* Mark's Badge Popup */}
+        {showMarkBadge && (
+          <div
+            className="fixed bg-white border border-gray-300 rounded shadow-lg p-4 w-48"
+            style={{
+              top: `${badgePosition.top}px`,
+              left: `${badgePosition.left}px`,
+              zIndex: 1000,
+            }}
+          >
+            <div className="flex flex-col items-center gap-3">
+              <div className="text-center text-sm font-semibold text-gray-900">
+                laura.ai
+              </div>
+              <div className="w-32 h-40 border border-gray-300 bg-gray-100 flex items-center justify-center">
+                <div
+                  className="w-full h-full"
+                  style={{
+                    backgroundImage: `
+                      linear-gradient(135deg, #3a3a3a 25%, transparent 25%),
+                      linear-gradient(225deg, #3a3a3a 25%, transparent 25%),
+                      linear-gradient(45deg, #3a3a3a 25%, transparent 25%),
+                      linear-gradient(315deg, #3a3a3a 25%, #e5e5f7 25%)
+                    `,
+                    backgroundSize: '20px 20px',
+                    backgroundRepeat: 'repeat',
+                  }}
+                />
+              </div>
+              <div className="text-center text-xs font-semibold text-gray-900">
+                Mark Zhang
+              </div>
+              <div className="text-center text-xs font-semibold text-gray-900">
+                mark.2
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Window>
   );

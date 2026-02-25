@@ -166,7 +166,9 @@ export function Badge({ isOpen, onClose }: BadgeProps) {
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
-          <motion.p className="text-lg font-semibold text-gray-900 h-6">
+          <motion.p
+            className={`text-lg font-semibold text-gray-900 h-6 select-text ${isHovered ? 'border border-red-500' : ''}`}
+          >
             {isHovered || badgeActivated ? (
               <motion.span>
                 {'Trent Tres'.split('').map((char, pos) => (

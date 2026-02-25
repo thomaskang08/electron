@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Mail, MessageSquare, FileText, Cctv } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { TopBar } from './TopBar';
@@ -43,25 +43,7 @@ export function Layout() {
   );
   const [passwordError, setPasswordError] = useState(false);
   const [passwordSuccess, setPasswordSuccess] = useState(false);
-  const { sidebarLocked, unlockSidebar, loggedIn, startGameTimer, incrementGameTime } = useGameStore();
-
-  // Start timer when user logs in
-  useEffect(() => {
-    if (loggedIn) {
-      startGameTimer();
-    }
-  }, [loggedIn, startGameTimer]);
-
-  // Increment game time every minute (every 60000ms, elapsed time advances by 5 minutes)
-  useEffect(() => {
-    if (!loggedIn) return;
-
-    const interval = setInterval(() => {
-      incrementGameTime();
-    }, 60000); // Every 60 seconds
-
-    return () => clearInterval(interval);
-  }, [loggedIn, incrementGameTime]);
+  const { sidebarLocked, unlockSidebar, loggedIn } = useGameStore();
 
   const handleItemClick = (itemId: string) => {
     if (sidebarLocked.includes(itemId)) {

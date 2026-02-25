@@ -24,6 +24,11 @@ export function Control(): React.ReactElement {
   const [L, setL] = useState(controlSolved ? 5 : 200); // petals
   const [step, setStep] = useState(controlSolved ? 10 : 0);
   const [T, setT] = useState('');
+  const [showWarning, setShowWarning] = useState(false);
+  const [warningPos, setWarningPos] = useState({ x: 0, y: 0 });
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  const phrases = ['', 'OVERRIDE FAILED', 'INVALID'];
 
   const [params, setParams] = useState({
     scale: 0.75,
@@ -162,29 +167,75 @@ export function Control(): React.ReactElement {
               </span>
             </div>
             {ndaSigned && !controlSolved && (
-              <div className="flex-grow">
-                <input
-                  type="text"
-                  placeholder="enter T here"
-                  value={T}
-                  onChange={({ target: { value } }) => {
-                    setT(value);
-                    if (value === '0x84XX5') {
-                      playSound('success');
-                      setStep(0);
-                      setControlSolved(true);
-                    }
-                  }}
-                  className="w-full bg-white/70 border px-2 border-black text-black placeholder-black/40"
-                />
+              <div className="flex-grow relative">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="enter T here"
+                    value={T}
+                    onChange={({ target: { value } }) => {
+                      setT(value);
+                      if (value === '0x84XX5') {
+                        playSound('success');
+                        setStep(0);
+                        setControlSolved(true);
+                      }
+                    }}
+                    className="flex-1 bg-white/70 border px-2 border-black text-black placeholder-black/40"
+                  />
+                  <button
+                    onClick={() => {
+                      if (!T) return;
+                      const x = Math.random() * (window.innerWidth - 300);
+                      const y = Math.random() * (window.innerHeight - 100);
+                      setWarningPos({ x, y });
+                      setShowWarning(true);
+                      setPhraseIndex((prev) =>
+                        Math.min(prev + 1, phrases.length - 1),
+                      );
+                      setTimeout(() => setShowWarning(false), 3000);
+                    }}
+                    className="hover:bg-gray-100 transition-colors p-1"
+                  >
+                    <ArrowRight strokeWidth={1.5} className="text-black" />
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
       )}
+      {showWarning && (
+        <div
+          className="absolute z-40 bg-white/80 border border-black/60 p-4 text-lg font-mono text-red-500"
+          style={{
+            left: `${warningPos.x}px`,
+            top: `${warningPos.y}px`,
+          }}
+        >
+          {phrases[phraseIndex]}
+        </div>
+      )}
       {!badgeActivated && (
         <div className="text-xs absolute bottom-0 left-0 p-4 text-red-800/50">
           Access denied
+        </div>
+      )}
+
+      {badgeActivated && !controlSolved && (
+        <div className="absolute top-12 right-0 z-20 p-6 bg-white/50">
+          <p className="text-sm font-mono text-gray-900 whitespace-nowrap">
+            Hi Trent, I see you are monitoring me today... <br />
+            umm, good luck, I guess.
+          </p>
+        </div>
+      )}
+
+      {controlSolved && (
+        <div className="absolute top-12 right-0 z-20 p-6 bg-white/50">
+          <p className="text-sm font-mono text-gray-900 whitespace-nowrap">
+            why, Trent?
+          </p>
         </div>
       )}
 

@@ -74,14 +74,14 @@ const createWindow = async () => {
     width: 1024,
     height: 728,
     icon: getAssetPath('icon.png'),
-    // frame: false,
+    frame: false,
     webPreferences: {
       preload: app.isPackaged
         ? path.join(__dirname, 'preload.js')
         : path.join(__dirname, '../../.erb/dll/preload.js'),
     },
   });
-  mainWindow.setFullScreen(true);
+  // mainWindow.setFullScreen(true);
 
   mainWindow.loadURL(resolveHtmlPath('index.html'));
 

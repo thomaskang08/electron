@@ -25,7 +25,7 @@ const timelineItems: TimelineItem[] = [
     date: 'February 2029',
     title: 'Laura v2.0 - Multimodal Intelligence',
     description:
-      "Everything in this is pure BS. BTW there's no need to go to HR to re-activate your badge, that's a big pain. You see the squares at the bottom right? Drag them around and see.",
+      "Everything in this is pure BS. BTW there's no need to go to HR to re-activate your badge, that's a big pain. You see the squares at the bottom? Believe it or not, you can drag and drop them to other files.",
   },
   {
     date: 'September 2028',
