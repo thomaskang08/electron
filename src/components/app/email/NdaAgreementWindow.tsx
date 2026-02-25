@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Window } from '../../ui/Window';
 import signatureImage from '../../../assets/signature.png';
@@ -16,6 +16,28 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
   const [badgePosition, setBadgePosition] = useState({ top: 0, left: 0 });
   const contentRef = useRef<HTMLDivElement>(null);
   const markSpanRef = useRef<HTMLSpanElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showMarkBadge) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        badgeRef.current &&
+        !badgeRef.current.contains(e.target as Node) &&
+        markSpanRef.current &&
+        !markSpanRef.current.contains(e.target as Node)
+      ) {
+        setShowMarkBadge(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    // eslint-disable-next-line consistent-return
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showMarkBadge]);
 
   return (
     <Window
@@ -106,7 +128,7 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
                       const rect = markSpanRef.current?.getBoundingClientRect();
                       if (rect) {
                         setBadgePosition({
-                          top: rect.bottom + 5,
+                          top: rect.top - 285,
                           left: rect.left,
                         });
                       }
@@ -118,7 +140,7 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
                           markSpanRef.current?.getBoundingClientRect();
                         if (rect) {
                           setBadgePosition({
-                            top: rect.bottom + 5,
+                            top: rect.top - 185,
                             left: rect.left,
                           });
                         }
@@ -143,7 +165,7 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <p className="text-md text-gray-600 mb-1">
-                  Printed Name (Must match full name in badge)
+                  Printed Name (Must match name in badge)
                 </p>
                 <input
                   type="text"
@@ -195,6 +217,7 @@ export function NdaAgreementWindow({ onClose }: NdaAgreementWindowProps) {
         {/* Mark's Badge Popup */}
         {showMarkBadge && (
           <div
+            ref={badgeRef}
             className="fixed bg-white border border-gray-300 rounded shadow-lg p-4 w-48"
             style={{
               top: `${badgePosition.top}px`,

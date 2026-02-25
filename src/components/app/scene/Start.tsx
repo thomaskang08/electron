@@ -116,12 +116,6 @@ export function Start() {
       >
         <h1 className="text-4xl font-bold text-black mb-2">laura.ai</h1>
         <p className="text-lg text-gray-700 mb-6">a digital mystery</p>
-        <button
-          onClick={handleRestart}
-          className="px-6 py-2 bg-white text-black border border-black hover:bg-black hover:text-white transition-colors"
-        >
-          {gameFinished ? 'Restart' : 'Start'}
-        </button>
       </motion.div>
     </div>
   );
